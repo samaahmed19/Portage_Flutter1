@@ -55,3 +55,4 @@ docs/CREDENTIALS.local.md
 .vscode/
 .DS_Store
 Thumbs.db
+__pycache__/

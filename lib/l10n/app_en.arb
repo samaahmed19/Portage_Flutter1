@@ -1,0 +1,364 @@
+{
+  "@@locale": "en",
+  "appName": "Smart Portage",
+  "appTagline": "Rehabilitation follow-up from the center to home",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "save": "Save",
+  "saved": "Saved",
+  "close": "Close",
+  "back": "Back",
+  "next": "Next",
+  "done": "Done",
+  "retry": "Try again",
+  "delete": "Delete",
+  "deleted": "Deleted",
+  "edit": "Edit",
+  "copy": "Copy",
+  "copied": "Copied",
+  "screenshot": "Screenshot",
+  "download": "Download",
+  "send": "Send",
+  "print": "Print",
+  "savedTo": "Saved: {where}",
+  "@savedTo": {
+    "placeholders": {
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "actionFailed": "That did not work. Please try again.",
+  "details": "Details",
+  "actions": "Actions",
+  "review": "Review",
+  "required": "required",
+  "optional": "optional",
+  "fieldRequired": "This field is required",
+  "invalidPhone": "Enter a valid phone number",
+  "invalidEmail": "Enter a valid email",
+  "invalidUsername": "3–40 lower-case letters, digits, dot, dash or underscore",
+  "listSeparator": ", ",
+  "noResults": "No results",
+  "all": "All",
+  "you": "you",
+  "never": "Never",
+  "name": "Name",
+  "username": "Username",
+  "password": "Password",
+  "role": "Role",
+  "notes": "Notes",
+  "address": "Address",
+  "center": "Center",
+  "specialist": "Specialist",
+  "contacts": "Contacts",
+  "disabled": "Disabled",
+  "suspended": "Suspended",
+  "hiddenAccount": "Hidden account",
+  "errNetwork": "Cannot reach the server. Check the internet connection.",
+  "errInvalidCredentials": "The sign-in details are not correct.",
+  "errSessionEnded": "Your session ended. Please sign in again.",
+  "errForbidden": "You do not have permission to do this.",
+  "errNotFound": "Not found.",
+  "errDuplicate": "This value is already used.",
+  "errCenterSuspended": "This center is not active. Contact the platform.",
+  "errWrongPassword": "The current password is not correct.",
+  "errWeakPassword": "The password must be at least 8 characters.",
+  "errMainAdminProtected": "The main admin account cannot be changed this way.",
+  "errSpecialistHasChildren": "Move this specialist's children to another specialist first.",
+  "errInvalidSpecialist": "Choose a specialist from this center.",
+  "errCannotRemoveSelf": "You cannot do this to your own account.",
+  "errFileTooLarge": "The image must be 2 MB or less.",
+  "errUnsupportedFile": "Only JPG, PNG or WebP images.",
+  "errTooManyRequests": "Too many attempts. Wait a few minutes.",
+  "errValidation": "Please check the entered data.",
+  "errGeneric": "Something went wrong. Please try again.",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "signOutConfirm": "Sign out of this device?",
+  "loginIdentifier": "Username, phone or email",
+  "loginIdentifierHelp": "Phone and email work after they are added to the profile.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "forgotPasswordHint": "Forgot the password? Ask the child's specialist or the center admin to reset it.",
+  "sessionEndedNote": "You were signed out (from another device or after a password change).",
+  "serverAddress": "Server address",
+  "serverAddressHelp": "For testing only: the API address, for example http://192.168.1.10:5000/api",
+  "navHome": "Home",
+  "navChildren": "Children",
+  "navStaff": "Specialists",
+  "navProfile": "Profile",
+  "navCenters": "Centers",
+  "navAccounts": "Accounts",
+  "rolePlatformOwner": "Platform owner",
+  "roleCenterAdmin": "Center admin",
+  "roleMainAdmin": "Main admin",
+  "roleSpecialist": "Specialist",
+  "roleSpecialistAdmin": "Specialist (admin)",
+  "roleChild": "Child account",
+  "age": "Age",
+  "ageYears": "{y} years",
+  "@ageYears": {
+    "placeholders": {
+      "y": {
+        "type": "int"
+      }
+    }
+  },
+  "ageMonths": "{m} months",
+  "@ageMonths": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "ageYearsMonths": "{y} years {m} months",
+  "@ageYearsMonths": {
+    "placeholders": {
+      "y": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "ageYearsLabel": "Years",
+  "ageMonthsLabel": "Extra months",
+  "ageRequired": "Choose the child's age",
+  "addChild": "Add child",
+  "searchChildren": "Search by name, username or phone",
+  "noChildrenYet": "No children yet",
+  "noChildrenYetHelp": "Add the first child to create an account and start the assessment.",
+  "profileIncomplete": "Profile incomplete",
+  "childrenCount": "{count} children",
+  "@childrenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stepChildName": "Name",
+  "stepAge": "Age",
+  "stepContactReview": "Phone & review",
+  "createChildIntro": "Only the name and age are required. The guardian can complete the rest from the child's account.",
+  "childName": "Child's name",
+  "childNameEn": "Name in English letters",
+  "childNameEnHelp": "Used for the username. Left empty, the Arabic name is converted automatically.",
+  "guardianPhone": "Guardian's phone",
+  "createAccount": "Create account",
+  "createChildCredentialsNote": "The username is the first name plus 3 letters and never changes. The password is the default one; the guardian can change it later.",
+  "childCreatedTitle": "Account created",
+  "childAccountTitle": "Child's account",
+  "childCredentialsNote": "Give these details to the guardian. They sign in with them on the app at home.",
+  "startAssessment": "Start the assessment",
+  "backToChildren": "Back to children",
+  "assessmentTitle": "Assessment: {name}",
+  "@assessmentTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assessmentComingTitle": "The Portage assessment comes next",
+  "assessmentComingBody": "This screen is ready for Feature 2 (assessment). The account is saved.",
+  "childProfile": "Child's profile",
+  "resetPassword": "Reset password",
+  "resetChildPasswordHelp": "Leave empty and choose \"Default password\", or type a new one. The child account is signed out of all devices.",
+  "newPasswordOptional": "New password (optional)",
+  "resetToDefault": "Default password",
+  "setPassword": "Set this password",
+  "newCredentials": "New sign-in details",
+  "changeSpecialist": "Change specialist",
+  "credentialsNote": "Keep these details private. Anyone with them can open the account.",
+  "shownOnceNote": "This password is shown only now. Save or share it before closing.",
+  "account": "Account",
+  "appearance": "Appearance",
+  "language": "Language",
+  "theme": "Theme",
+  "themeSystem": "Like the device",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "editProfile": "Edit profile",
+  "changePassword": "Change password",
+  "currentPassword": "Current password",
+  "newPassword": "New password",
+  "confirmPassword": "Confirm the new password",
+  "passwordsDontMatch": "The passwords do not match",
+  "passwordChanged": "Password changed",
+  "changePasswordNote": "This device stays signed in; your other devices are signed out.",
+  "defaultPasswordWarning": "This account still uses the default password. Change it from Profile to keep it safe.",
+  "completeProfileHint": "Complete the child's profile (guardian, birth date, gender, phone) to sign in with the phone or email too.",
+  "profileMissing": "Missing",
+  "stepChildData": "Child",
+  "stepGuardian": "Guardian",
+  "stepContacts": "Contacts",
+  "stepPhoto": "Photo",
+  "stepBasic": "Basic data",
+  "stepSignIn": "Sign-in",
+  "birthDate": "Birth date",
+  "chooseDate": "Choose a date",
+  "gender": "Gender",
+  "genderMale": "Boy",
+  "genderFemale": "Girl",
+  "guardianName": "Guardian's name",
+  "guardianRelation": "Relation to the child",
+  "guardianRelationHint": "Mother, father...",
+  "relationMother": "Mother",
+  "relationFather": "Father",
+  "relationGrandparent": "Grandparent",
+  "relationSibling": "Sibling",
+  "contactType": "Type",
+  "contactLabel": "Label",
+  "contactLabelHint": "e.g. mother's mobile",
+  "primaryContact": "Main contact of this type",
+  "addContact": "Add a contact",
+  "kindPhone": "Phone",
+  "kindEmail": "Email",
+  "kindWhatsapp": "WhatsApp",
+  "kindFacebook": "Facebook",
+  "kindInstagram": "Instagram",
+  "kindTelegram": "Telegram",
+  "kindWebsite": "Website",
+  "kindOther": "Other",
+  "childContactsHelp": "Add as many phones, emails and links as you like. Phones and emails can be used to sign in once the profile is complete.",
+  "staffContactsHelp": "Phones and emails here can be used to sign in.",
+  "loginConflicts": "Saved. These are already used to sign in to another account, so they cannot sign in here: {items}",
+  "@loginConflicts": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseFromDevice": "From the device",
+  "takePhoto": "Take a photo",
+  "photoHelp": "The photo is saved right away. It is private: only people who follow this account can see it.",
+  "connectedDevices": "Connected devices",
+  "noDevices": "No signed-in devices",
+  "thisDevice": "this device",
+  "unknownDevice": "Device",
+  "lastActive": "Last active",
+  "signOutDevice": "Sign out this device",
+  "signOutDeviceConfirm": "This device will need to sign in again.",
+  "signOutOthers": "Sign out all other devices",
+  "signOutOthersConfirm": "All your other devices will be signed out.",
+  "signOutAll": "Sign out all devices",
+  "signOutAllConfirm": "Every device of this account will be signed out.",
+  "addSpecialist": "Add specialist",
+  "noStaffYet": "No specialists yet",
+  "staffCount": "{count} specialists",
+  "@staffCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "giveAdminRights": "Admin rights",
+  "giveAdminRightsHelp": "Can add and delete specialists and see all children of the center.",
+  "staffCredentialsHelp": "Leave the username and password empty to generate them. A generated password is shown once.",
+  "usernameTaken": "This username is already taken.",
+  "specialistAdded": "Specialist added",
+  "specialistAccountTitle": "Specialist's account",
+  "grantAdmin": "Give admin rights",
+  "revokeAdmin": "Remove admin rights",
+  "grantAdminConfirm": "Give admin rights to {name}?",
+  "@grantAdminConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "revokeAdminConfirm": "Remove admin rights from {name}?",
+  "@revokeAdminConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resetStaffPasswordConfirm": "Generate a new password for {name}? Their devices will be signed out.",
+  "@resetStaffPasswordConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteSpecialist": "Delete specialist",
+  "deleteSpecialistConfirm": "Delete {name}? They will no longer be able to sign in.",
+  "@deleteSpecialistConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveChildrenTo": "Move the {count} children to",
+  "@moveChildrenTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addCenter": "Add center",
+  "createCenter": "Create center",
+  "noCentersYet": "No centers yet",
+  "stepCenter": "Center",
+  "stepMainAdmin": "Main admin",
+  "centerName": "Center name",
+  "centerCode": "Center code",
+  "centerCodeHelp": "Short, English letters/digits/dash, e.g. nour-center",
+  "invalidCenterCode": "2–30 lower-case letters, digits or dashes",
+  "centerCodeTaken": "This center code is already used.",
+  "mainAdminHelp": "The main admin manages the specialists of the center and cannot be deleted by other admins.",
+  "adminUsernameHelp": "Empty = admin-<center code>",
+  "centerCreated": "Center created",
+  "mainAdminAccount": "Main admin account",
+  "backupAdminAccount": "Hidden backup admin",
+  "backupAdminNote": "Emergency access to this center. It never appears in the center. Keep it with the platform owner only.",
+  "suspendCenter": "Suspend center",
+  "activateCenter": "Activate center",
+  "suspendCenterConfirm": "Suspend {name}? Nobody in it can sign in until it is activated.",
+  "@suspendCenterConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activateCenterConfirm": "Activate {name}?",
+  "@activateCenterConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resetBackupAdmin": "New backup admin password",
+  "resetBackupAdminConfirm": "Generate a new password for the hidden backup admin?",
+  "searchAccounts": "Search by name or username",
+  "addAccount": "Add account",
+  "chooseCenter": "Choose a center",
+  "chooseSpecialist": "Choose a specialist",
+  "moveToCenter": "Move to another center",
+  "disableAccount": "Disable account",
+  "enableAccount": "Enable account",
+  "welcomeChild": "Welcome, {name}",
+  "@welcomeChild": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "followedBy": "Followed by",
+  "activitiesComingTitle": "Home activities will appear here",
+  "activitiesComingBody": "After the assessment, the specialist sends activities to do with the child at home."
+}

@@ -1,0 +1,134 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_storage/get_storage.dart';
+
+import '../../features/children/presentation/children_page.dart';
+import '../../features/home/child_home_page.dart';
+import '../../features/platform/presentation/accounts_page.dart';
+import '../../features/platform/presentation/centers_page.dart';
+import '../../features/profile/presentation/profile_page.dart';
+import '../../features/staff/presentation/staff_page.dart';
+import '../di/locator.dart';
+import '../session/me.dart';
+import '../session/session_cubit.dart';
+import '../utils/l10n_ext.dart';
+import '../widgets/avatar.dart';
+import '../widgets/brand.dart';
+import '../widgets/preferences_buttons.dart';
+import '../widgets/states.dart';
+
+class _Dest {
+  const _Dest(this.key, this.icon, this.label, this.page);
+
+  final String key;
+  final IconData icon;
+  final String label;
+  final Widget page;
+}
+
+/// The signed-in frame: a side rail on wide screens, bottom tabs on phones.
+/// Sections depend on the role; the selected section is remembered on the device,
+/// so a browser refresh returns to the same place.
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  final _box = sl<GetStorage>();
+  String? _selected;
+
+  List<_Dest> _destinations(BuildContext context, Me me) {
+    final l = context.l;
+    final profile = _Dest('profile', Icons.account_circle_outlined, l.navProfile, const ProfilePage());
+    if (me.isPlatform) {
+      return [
+        _Dest('centers', Icons.apartment_outlined, l.navCenters, const CentersPage()),
+        _Dest('accounts', Icons.manage_accounts_outlined, l.navAccounts, const AccountsPage()),
+        profile,
+      ];
+    }
+    if (me.isChild) {
+      return [_Dest('home', Icons.home_outlined, l.navHome, const ChildHomePage()), profile];
+    }
+    return [
+      _Dest('children', Icons.child_care_outlined, l.navChildren, const ChildrenPage()),
+      if (me.canManageCenter) _Dest('staff', Icons.groups_outlined, l.navStaff, const StaffPage()),
+      profile,
+    ];
+  }
+
+  Future<void> _logout() async {
+    final l = context.l;
+    final ok = await confirmDialog(context, title: l.signOut, message: l.signOutConfirm, confirm: l.signOut);
+    if (ok && mounted) await context.read<SessionCubit>().logout();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final me = context.select((SessionCubit c) => c.state.me);
+    if (me == null) return const Scaffold(body: LoadingView());
+    final dests = _destinations(context, me);
+    final storageKey = 'shell_tab_${me.role.name}';
+    final key = _selected ?? _box.read<String>(storageKey);
+    var index = dests.indexWhere((d) => d.key == key);
+    if (index < 0) index = 0;
+
+    void select(int i) {
+      setState(() => _selected = dests[i].key);
+      _box.write(storageKey, dests[i].key);
+    }
+
+    final wide = MediaQuery.sizeOf(context).width >= 840;
+    final body = IndexedStack(index: index, children: [for (final d in dests) d.page]);
+    final title = Row(children: [
+      const BrandMark(size: 32),
+      const SizedBox(width: 10),
+      Flexible(child: Text(me.centerName ?? context.l.appName, overflow: TextOverflow.ellipsis)),
+    ]);
+    final actions = <Widget>[
+      // On phones the language and theme switches live in the Profile tab (the bar is too narrow).
+      if (wide) ...[const LanguageButton(), const ThemeButton()],
+      Padding(
+        padding: const EdgeInsetsDirectional.only(end: 4),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () => select(dests.indexWhere((d) => d.key == 'profile')),
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: AppAvatar(userId: me.id, name: me.displayName, hasPhoto: me.hasPhoto, version: me.photoVersion, radius: 18),
+          ),
+        ),
+      ),
+      IconButton(tooltip: context.l.signOut, onPressed: _logout, icon: const Icon(Icons.logout)),
+      const SizedBox(width: 4),
+    ];
+
+    if (wide) {
+      return Scaffold(
+        appBar: AppBar(title: title, actions: actions),
+        body: Row(children: [
+          NavigationRail(
+            selectedIndex: index,
+            onDestinationSelected: select,
+            labelType: NavigationRailLabelType.all,
+            destinations: [for (final d in dests) NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label))],
+          ),
+          const VerticalDivider(width: 1),
+          Expanded(child: body),
+        ]),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(title: title, actions: actions),
+      body: body,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: index,
+        onDestinationSelected: select,
+        destinations: [for (final d in dests) NavigationDestination(icon: Icon(d.icon), label: d.label)],
+      ),
+    );
+  }
+}

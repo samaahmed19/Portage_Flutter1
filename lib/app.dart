@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'core/di/locator.dart';
+import 'core/session/session_cubit.dart';
+import 'core/shell/app_shell.dart';
+import 'core/theme/app_theme.dart';
+import 'core/widgets/focus_keeper.dart';
+import 'features/auth/presentation/login_page.dart';
+import 'features/auth/presentation/splash_page.dart';
+import 'l10n/app_localizations.dart';
+
+class PortageApp extends StatefulWidget {
+  const PortageApp({super.key});
+
+  @override
+  State<PortageApp> createState() => _PortageAppState();
+}
+
+class _PortageAppState extends State<PortageApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    sl<SessionCubit>().restore();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: sl<SessionCubit>(),
+      child: BlocConsumer<SessionCubit, SessionState>(
+        listenWhen: (a, b) => a.status != b.status,
+        // Signing in or out replaces the whole stack (no "back" into a signed-out screen).
+        listener: (_, __) => _navigatorKey.currentState?.popUntil((r) => r.isFirst),
+        buildWhen: (a, b) => a.status != b.status || a.locale != b.locale || a.themeMode != b.themeMode,
+        builder: (context, state) => MaterialApp(
+          navigatorKey: _navigatorKey,
+          debugShowCheckedModeBanner: false,
+          onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appName,
+          locale: state.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: AppTheme.light(state.locale),
+          darkTheme: AppTheme.dark(state.locale),
+          themeMode: state.themeMode,
+          builder: (context, child) => FocusKeeper(child: child ?? const SizedBox.shrink()),
+          home: switch (state.status) {
+            SessionStatus.unknown => const SplashPage(),
+            SessionStatus.signedOut => const LoginPage(),
+            SessionStatus.signedIn => const AppShell(),
+          },
+        ),
+      ),
+    );
+  }
+}
