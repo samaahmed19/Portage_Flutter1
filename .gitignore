@@ -1,0 +1,57 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+*.iml
+coverage/
+
+# generated
+lib/l10n/app_localizations*.dart
+*.g.dart
+*.freezed.dart
+
+# env & secrets
+env/prod.json
+env/*.local.json
+.env
+.env.*
+!.env.example
+
+# Android
+android/key.properties
+android/local.properties
+android/.gradle/
+android/captures/
+android/app/google-services.json
+**/*.jks
+**/*.keystore
+
+# iOS / macOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Runner/GoogleService-Info.plist
+macos/Flutter/ephemeral/
+
+# Desktop
+windows/flutter/ephemeral/
+linux/flutter/ephemeral/
+
+# Web deploy link (kept outside the repo)
+.vercel/
+build/web/.vercel/
+
+# local docs that hold credentials
+docs/CREDENTIALS.local.md
+
+# editors & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
