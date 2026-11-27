@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -108,12 +107,14 @@ class _ShareableCardState extends State<ShareableCard> {
       });
 
   Future<void> _send() => _run(() async {
-        final png = await _capture();
+        // Read the position before any await (the context must not be used across async gaps).
         final box = context.findRenderObject() as RenderBox?;
+        final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+        final png = await _capture();
         await SharePlus.instance.share(ShareParams(
           text: widget.shareText,
           files: png == null ? null : [XFile.fromData(png, mimeType: 'image/png', name: '${widget.fileName}.png')],
-          sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+          sharePositionOrigin: origin,
         ));
       });
 
