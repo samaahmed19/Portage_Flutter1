@@ -57,7 +57,7 @@ class _ChildrenPageState extends State<ChildrenPage> {
     final me = context.select((SessionCubit c) => c.state.me);
     final showSpecialist = me?.canManageCenter ?? false;
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(onPressed: _add, icon: const Icon(Icons.person_add_alt_1), label: Text(l.addChild)),
+      floatingActionButton: !(me?.canEdit ?? false) ? null : FloatingActionButton.extended(onPressed: _add, icon: const Icon(Icons.person_add_alt_1), label: Text(l.addChild)),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -83,7 +83,7 @@ class _ChildrenPageState extends State<ChildrenPage> {
                   icon: Icons.child_care_outlined,
                   title: _search.text.isEmpty ? l.noChildrenYet : l.noResults,
                   message: _search.text.isEmpty ? l.noChildrenYetHelp : null,
-                  action: _search.text.isEmpty ? FilledButton.icon(onPressed: _add, icon: const Icon(Icons.person_add_alt_1), label: Text(l.addChild)) : null,
+                  action: _search.text.isEmpty && (me?.canEdit ?? false) ? FilledButton.icon(onPressed: _add, icon: const Icon(Icons.person_add_alt_1), label: Text(l.addChild)) : null,
                 ),
               Loaded(:final data) => RefreshIndicator(
                   onRefresh: () => _cubit.reload(quiet: true),

@@ -18,6 +18,7 @@ class Me extends Equatable {
     required this.role,
     required this.isAdmin,
     required this.isMainAdmin,
+    this.isGuest = false,
     required this.locale,
     required this.theme,
     required this.photoVersion,
@@ -35,6 +36,9 @@ class Me extends Equatable {
   final AppRole role;
   final bool isAdmin;
   final bool isMainAdmin;
+
+  /// Exploring read-only without an account (showcase center).
+  final bool isGuest;
   final String locale;
   final String theme;
   final int photoVersion;
@@ -50,7 +54,10 @@ class Me extends Equatable {
   bool get isStaff => role == AppRole.centerAdmin || role == AppRole.specialist;
 
   /// Center admin rights: the center_admin role, or a specialist granted admin.
-  bool get canManageCenter => role == AppRole.centerAdmin || (role == AppRole.specialist && isAdmin);
+  bool get canManageCenter => !isGuest && (role == AppRole.centerAdmin || (role == AppRole.specialist && isAdmin));
+
+  /// May change data (guests only look around).
+  bool get canEdit => !isGuest;
 
   factory Me.fromJson(Map<String, dynamic> j) {
     final center = j['center'] as Map<String, dynamic>?;
@@ -62,6 +69,7 @@ class Me extends Equatable {
       role: roleFrom(j['role'] as String),
       isAdmin: j['isAdmin'] as bool? ?? false,
       isMainAdmin: j['isMainAdmin'] as bool? ?? false,
+      isGuest: j['isGuest'] as bool? ?? false,
       locale: j['locale'] as String? ?? 'ar',
       theme: j['theme'] as String? ?? 'system',
       photoVersion: (j['photoVersion'] as num?)?.toInt() ?? 0,
@@ -75,5 +83,5 @@ class Me extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, username, displayName, role, isAdmin, locale, theme, photoVersion, usesDefaultPassword, profileComplete];
+  List<Object?> get props => [id, username, displayName, role, isAdmin, isGuest, locale, theme, photoVersion, usesDefaultPassword, profileComplete];
 }

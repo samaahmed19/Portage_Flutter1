@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
 
+import '../../features/catalog/presentation/catalog_page.dart';
 import '../../features/children/presentation/children_page.dart';
 import '../../features/home/child_home_page.dart';
 import '../../features/platform/presentation/accounts_page.dart';
@@ -43,10 +44,12 @@ class _AppShellState extends State<AppShell> {
   List<_Dest> _destinations(BuildContext context, Me me) {
     final l = context.l;
     final profile = _Dest('profile', Icons.account_circle_outlined, l.navProfile, const ProfilePage());
+    final activities = _Dest('activities', Icons.extension_outlined, l.navActivities, const CatalogPage());
     if (me.isPlatform) {
       return [
         _Dest('centers', Icons.apartment_outlined, l.navCenters, const CentersPage()),
         _Dest('accounts', Icons.manage_accounts_outlined, l.navAccounts, const AccountsPage()),
+        activities,
         profile,
       ];
     }
@@ -56,7 +59,8 @@ class _AppShellState extends State<AppShell> {
     return [
       _Dest('children', Icons.child_care_outlined, l.navChildren, const ChildrenPage()),
       if (me.canManageCenter) _Dest('staff', Icons.groups_outlined, l.navStaff, const StaffPage()),
-      profile,
+      activities,
+      if (!me.isGuest) profile,
     ];
   }
 
@@ -82,7 +86,8 @@ class _AppShellState extends State<AppShell> {
     }
 
     final wide = MediaQuery.sizeOf(context).width >= 840;
-    final body = IndexedStack(index: index, children: [for (final d in dests) d.page]);
+    final stack = IndexedStack(index: index, children: [for (final d in dests) d.page]);
+    final body = me.isGuest ? Column(children: [const GuestBanner(), Expanded(child: stack)]) : stack;
     final title = Row(children: [
       const BrandMark(size: 32),
       const SizedBox(width: 10),
@@ -91,7 +96,7 @@ class _AppShellState extends State<AppShell> {
     final actions = <Widget>[
       // On phones the language and theme switches live in the Profile tab (the bar is too narrow).
       if (wide) ...[const LanguageButton(), const ThemeButton()],
-      Padding(
+      if (!me.isGuest) Padding(
         padding: const EdgeInsetsDirectional.only(end: 4),
         child: InkWell(
           customBorder: const CircleBorder(),
@@ -102,7 +107,10 @@ class _AppShellState extends State<AppShell> {
           ),
         ),
       ),
-      IconButton(tooltip: context.l.signOut, onPressed: _logout, icon: const Icon(Icons.logout)),
+      if (me.isGuest)
+        TextButton(onPressed: () => context.read<SessionCubit>().logout(), child: Text(context.l.signIn))
+      else
+        IconButton(tooltip: context.l.signOut, onPressed: _logout, icon: const Icon(Icons.logout)),
       const SizedBox(width: 4),
     ];
 
@@ -128,6 +136,33 @@ class _AppShellState extends State<AppShell> {
         selectedIndex: index,
         onDestinationSelected: select,
         destinations: [for (final d in dests) NavigationDestination(icon: Icon(d.icon), label: d.label)],
+      ),
+    );
+  }
+}
+
+/// Shown on every screen while exploring as a guest: everything is sample data and read-only.
+class GuestBanner extends StatelessWidget {
+  const GuestBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final s = Theme.of(context).colorScheme;
+    return Material(
+      color: s.secondaryContainer,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(children: [
+            Icon(Icons.visibility_outlined, color: s.onSecondaryContainer),
+            const SizedBox(width: 10),
+            Expanded(child: Text(l.guestBanner, style: TextStyle(color: s.onSecondaryContainer))),
+            const SizedBox(width: 8),
+            FilledButton.tonal(onPressed: () => context.read<SessionCubit>().logout(), child: Text(l.signIn)),
+          ]),
+        ),
       ),
     );
   }

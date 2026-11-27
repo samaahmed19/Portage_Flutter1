@@ -5,6 +5,7 @@ import '../../../core/errors/error_text.dart';
 import '../../../core/session/session_cubit.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/password_field.dart';
+import '../../../core/widgets/password_mascot.dart';
 import '../../../core/widgets/states.dart';
 import '../data/profile_repository.dart';
 
@@ -62,20 +63,24 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
         width: 440,
         child: Form(
           key: _form,
-          child: SingleChildScrollView(
+          // One bear above the three password fields.
+          child: PasswordMascotScope(
+            size: 84,
+            child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              PasswordField(controller: _current, label: l.currentPassword, showMascot: false, showLabel: l.showPassword, hideLabel: l.hidePassword,
+              PasswordField(controller: _current, label: l.currentPassword, showLabel: l.showPassword, hideLabel: l.hidePassword,
                   validator: (v) => (v ?? '').isEmpty ? l.fieldRequired : null),
               const SizedBox(height: 12),
               PasswordField(controller: _next, label: l.newPassword, showLabel: l.showPassword, hideLabel: l.hidePassword,
                   validator: (v) => (v ?? '').length < 8 ? l.errWeakPassword : null),
               const SizedBox(height: 12),
-              PasswordField(controller: _confirm, label: l.confirmPassword, showMascot: false, showLabel: l.showPassword, hideLabel: l.hidePassword,
+              PasswordField(controller: _confirm, label: l.confirmPassword, showLabel: l.showPassword, hideLabel: l.hidePassword,
                   validator: (v) => v != _next.text ? l.passwordsDontMatch : null, onSubmitted: (_) => _save()),
               const SizedBox(height: 12),
               FormErrorBar(message: _error),
               ExplainNote(text: l.changePasswordNote),
             ]),
+            ),
           ),
         ),
       ),

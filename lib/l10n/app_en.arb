@@ -163,8 +163,6 @@
       }
     }
   },
-  "assessmentComingTitle": "The Portage assessment comes next",
-  "assessmentComingBody": "This screen is ready for Feature 2 (assessment). The account is saved.",
   "childProfile": "Child's profile",
   "resetPassword": "Reset password",
   "resetChildPasswordHelp": "Leave empty and choose \"Default password\", or type a new one. The child account is signed out of all devices.",
@@ -360,5 +358,258 @@
   },
   "followedBy": "Followed by",
   "activitiesComingTitle": "Home activities will appear here",
-  "activitiesComingBody": "After the assessment, the specialist sends activities to do with the child at home."
+  "activitiesComingBody": "After the assessment, the specialist sends activities to do with the child at home.",
+  "exploreAsGuest": "Explore as a guest",
+  "exploreAsGuestHelp": "See the app with sample data before you register. Nothing can be changed.",
+  "guestBanner": "You are exploring with sample data. Everything is read-only.",
+  "guestStartAssessment": "Guests can open the sample assessments but cannot start a new one.",
+  "errGuestReadOnly": "Guest mode is read-only. Sign in to make changes.",
+  "errGuestDisabled": "Guest mode is not available right now.",
+  "navActivities": "Activities",
+  "domain": "Domain",
+  "ageStage": "Age stage (as written in the book)",
+  "fromMonth": "From month",
+  "toMonth": "To month",
+  "ageRangeMonths": "Months {fromM}–{toM}",
+  "@ageRangeMonths": {
+    "placeholders": {
+      "fromM": {
+        "type": "int"
+      },
+      "toM": {
+        "type": "int"
+      }
+    }
+  },
+  "activityNumber": "Number",
+  "activityNumberHelp": "Empty = after the last activity of the domain",
+  "activityText": "Activity",
+  "addActivity": "Add activity",
+  "editActivity": "Edit activity",
+  "deleteActivity": "Delete activity",
+  "deleteActivityConfirm": "Delete activity {no}? Assessments already started keep their copy.",
+  "@deleteActivityConfirm": {
+    "placeholders": {
+      "no": {
+        "type": "int"
+      }
+    }
+  },
+  "invalidNumber": "Enter a whole number",
+  "invalidMonths": "0–216 months",
+  "toBeforeFrom": "\"To\" must be after \"From\"",
+  "searchActivities": "Search activities",
+  "noActivitiesYet": "No activities yet",
+  "noActivitiesYetOwner": "Import the activities file (Excel or CSV) or add them one by one.",
+  "noActivitiesYetStaff": "The platform owner has not added the activities yet.",
+  "domainInAssessment": "Included in the assessment",
+  "domainNotInAssessment": "Not included in the assessment",
+  "importExport": "Import / export",
+  "importActivities": "Import Excel, CSV or PDF",
+  "exportExcel": "Export Excel",
+  "exportCsv": "Export CSV",
+  "downloadTemplate": "Download an empty template",
+  "importOnWebOnly": "Importing files works in the web version for now.",
+  "importPreview": "Check before saving",
+  "rowsCount": "{count} activities in the file",
+  "@rowsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rowsWithErrors": "{count} rows need fixing",
+  "@rowsWithErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showOnlyProblems": "Only rows with notes",
+  "lineNo": "Line {line}",
+  "@lineNo": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "removeRow": "Remove row",
+  "importModeReplace": "Replace all activities",
+  "importModeReplaceHelp": "The current list is removed and the file becomes the list. Assessments already started are not affected.",
+  "importModeMerge": "Add and update",
+  "importModeMergeHelp": "Activities with the same domain and number are updated, new ones are added, nothing is removed.",
+  "importFixRowsFirst": "Fix or remove the {count} rows with errors first.",
+  "@importFixRowsFirst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importReplaceTitle": "Replace all activities?",
+  "importReplaceConfirm": "The current activities will be replaced by the {count} in the file.",
+  "@importReplaceConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveActivities": "Save activities",
+  "importDone": "Saved: {inserted} added, {updated} updated",
+  "@importDone": {
+    "placeholders": {
+      "inserted": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfImportNote": "Reading a PDF is a best guess. Check every row against the book before saving.",
+  "issueUnknownDomain": "Unknown domain",
+  "issueMissingText": "The activity text is empty",
+  "issueUnreadableAge": "The age could not be read",
+  "issueMissingAge": "No age for this activity",
+  "issueDuplicateNumber": "The number is repeated in this domain",
+  "issueNumberGenerated": "No number: the next one was used",
+  "issueSameText": "Same text as line {lineText}",
+  "@issueSameText": {
+    "placeholders": {
+      "lineText": {
+        "type": "String"
+      }
+    }
+  },
+  "issueHasNotes": "Has a note: check it",
+  "issueMissingDomainColumn": "The file has no domain column",
+  "issueMissingTextColumn": "The file has no activity column",
+  "issueEmptyFile": "The file is empty",
+  "catalogEmptyTitle": "The activities list is empty",
+  "catalogEmptyBody": "The platform owner needs to import the Portage activities before assessments can start.",
+  "assessment": "Assessment",
+  "assessments": "Assessments",
+  "noAssessmentsYet": "No assessments yet",
+  "startOrContinueAssessment": "Start or continue the assessment",
+  "statusInProgress": "In progress",
+  "statusCompleted": "Completed",
+  "statusCancelled": "Cancelled",
+  "ageAtAssessment": "Age at assessment",
+  "startedOn": "Started",
+  "completedOn": "Finished",
+  "assessmentTotals": "{answered} of {total} answered · {passed} can do · {failed} cannot do",
+  "@assessmentTotals": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "passed": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "domainCounts": "{answered} of {total} · {passed} can do · {failed} cannot do",
+  "@domainCounts": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "passed": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "assessmentRuleNote": "Go through each domain in order. A domain stops by itself after {max} \"cannot do\" in a row. Domains are independent.",
+  "@assessmentRuleNote": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "domainPending": "Not started",
+  "domainInProgress": "In progress",
+  "domainStopped": "Stopped",
+  "domainCompleted": "Done",
+  "domainNoActivitiesForAge": "No activities for this age",
+  "consecutiveFails": "{run} of {max} in a row",
+  "@consecutiveFails": {
+    "placeholders": {
+      "run": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "stoppedAt": "Stopped at activity {position}",
+  "@stoppedAt": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "inARow": "In a row",
+  "canDo": "Can do",
+  "cannotDo": "Cannot do",
+  "undo": "Undo the last answer",
+  "domainStoppedTitle": "This domain stopped",
+  "domainStoppedBody": "{max} activities in a row were \"cannot do\", so this domain ends here ({failed} cannot do in total). Continue with the other domains.",
+  "@domainStoppedBody": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "domainCompletedTitle": "Domain done",
+  "domainCompletedBody": "Every activity up to the child's age is answered: {passed} can do, {failed} cannot do.",
+  "@domainCompletedBody": {
+    "placeholders": {
+      "passed": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "backToDomains": "Back to the domains",
+  "finishAssessment": "Finish the assessment",
+  "finishAssessmentWhenDone": "Finish when every domain is done",
+  "finishAssessmentConfirm": "After finishing, the answers are locked.",
+  "cancelAssessment": "Cancel the assessment",
+  "cancelAssessmentConfirm": "Cancel this assessment? Its answers will not be used.",
+  "couldNotDo": "Activities the child could not do",
+  "noErrors": "None: the child did every activity.",
+  "errorsReportComing": "The full errors report and the home plan come in the next phase.",
+  "errCatalogEmpty": "The activities list is empty.",
+  "errAssessmentInProgress": "This child already has an assessment in progress.",
+  "errAssessmentLocked": "This assessment is finished and locked.",
+  "errAnswerOutOfOrder": "Answer the activities in order.",
+  "errDomainStopped": "This domain has stopped.",
+  "errAssessmentNotReady": "Some domains are not done yet.",
+  "errImportParse": "The file could not be read. Use the template.",
+  "errPdfNotAvailable": "PDF reading is not installed on the server yet. Use Excel or CSV."
 }

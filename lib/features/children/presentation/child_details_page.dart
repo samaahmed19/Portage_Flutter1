@@ -11,6 +11,7 @@ import '../../../core/widgets/info_rows.dart';
 import '../../../core/widgets/password_field.dart';
 import '../../../core/widgets/states.dart';
 import '../../assessment/assessment_entry_page.dart';
+import '../../assessment/presentation/assessment_history_card.dart';
 import '../../profile/data/account_target.dart';
 import '../../profile/data/profile_models.dart';
 import '../../profile/data/profile_repository.dart';
@@ -31,6 +32,7 @@ class ChildDetailsPage extends StatefulWidget {
 
 class _ChildDetailsPageState extends State<ChildDetailsPage> {
   late final AccountTarget _target = AccountTarget.child(widget.childId);
+  final _history = GlobalKey<AssessmentHistoryCardState>();
   late final LoadCubit<Profile> _cubit = LoadCubit(() => sl<ProfileRepository>().load(_target));
 
   @override
@@ -145,11 +147,14 @@ class _ChildDetailsPageState extends State<ChildDetailsPage> {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 720),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      ProfileCard(profile: p, onEdit: () => _edit(p)),
+                      ProfileCard(profile: p, onEdit: (me?.canEdit ?? false) ? () => _edit(p) : null),
                       const SizedBox(height: 12),
-                      SectionCard(title: l.actions, icon: Icons.tune, children: [
-                        ActionTile(icon: Icons.assignment_outlined, label: l.startAssessment, onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: (_) => AssessmentEntryPage(childId: p.id, childName: p.child?.fullName ?? p.displayName)))),
+                      if (me?.canEdit ?? false) SectionCard(title: l.actions, icon: Icons.tune, children: [
+                        ActionTile(icon: Icons.assignment_outlined, label: l.startOrContinueAssessment, onTap: () async {
+                          await Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => AssessmentEntryPage(childId: p.id, childName: p.child?.fullName ?? p.displayName)));
+                          _history.currentState?.reload();
+                        }),
                         ActionTile(icon: Icons.edit_outlined, label: l.editProfile, onTap: () => _edit(p)),
                         ActionTile(icon: Icons.password_outlined, label: l.resetPassword, onTap: () => _resetPassword(p)),
                         ActionTile(icon: Icons.devices_outlined, label: l.connectedDevices, onTap: () => Navigator.of(context).push(
@@ -157,6 +162,8 @@ class _ChildDetailsPageState extends State<ChildDetailsPage> {
                         if (me?.canManageCenter ?? false)
                           ActionTile(icon: Icons.swap_horiz, label: l.changeSpecialist, onTap: () => _reassign(p)),
                       ]),
+                      const SizedBox(height: 12),
+                      AssessmentHistoryCard(key: _history, childId: p.id),
                     ]),
                   ),
                 ),

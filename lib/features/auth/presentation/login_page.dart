@@ -9,6 +9,7 @@ import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/password_field.dart';
+import '../../../core/widgets/password_mascot.dart';
 import '../../../core/widgets/preferences_buttons.dart';
 import '../../../core/widgets/states.dart';
 
@@ -41,6 +42,20 @@ class _LoginPageState extends State<LoginPage> {
       _error = null;
     });
     final res = await context.read<SessionCubit>().login(_identifier.text, _password.text);
+    if (!mounted) return;
+    res.fold((f) => setState(() {
+          _busy = false;
+          _error = errorText(context.l, f);
+        }), (_) {});
+  }
+
+  Future<void> _guest() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final res = await context.read<SessionCubit>().guest();
     if (!mounted) return;
     res.fold((f) => setState(() {
           _busy = false;
@@ -92,11 +107,16 @@ class _LoginPageState extends State<LoginPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: AutofillGroup(
-                child: Form(
+                // One bear for the sign-in form, above the fields (as in CS Gawda).
+                child: PasswordMascotScope(
+                  showMascot: false,
+                  child: Form(
                   key: _form,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     const BrandHeader(),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 16),
+                    Center(child: PasswordMascotScope.mascot(size: 120)),
+                    const SizedBox(height: 16),
                     if (expired) ...[ExplainNote(text: l.sessionEndedNote, icon: Icons.logout), const SizedBox(height: 16)],
                     AppTextField(
                       controller: _identifier,
@@ -128,9 +148,18 @@ class _LoginPageState extends State<LoginPage> {
                           ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
                           : Text(l.signIn),
                     ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _guest,
+                      icon: const Icon(Icons.travel_explore_outlined),
+                      label: Text(l.exploreAsGuest),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(l.exploreAsGuestHelp, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
                     const SizedBox(height: 16),
                     Text(l.forgotPasswordHint, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
                   ]),
+                  ),
                 ),
               ),
             ),

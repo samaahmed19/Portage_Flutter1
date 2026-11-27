@@ -80,15 +80,29 @@ class SessionCubit extends Cubit<SessionState> {
       'deviceName': _deviceName(),
       'platform': _platform(),
     });
+    return _signedIn(res, rememberIdentifier: identifier.trim());
+  }
+
+  /// "Explore as guest": a read-only session on the showcase center (no account needed).
+  Future<Either<Failure, Me>> guest() async {
+    final res = await _api.post('/auth/guest', {'deviceId': _store.deviceId(), 'deviceName': _deviceName(), 'platform': _platform()});
+    return _signedIn(res);
+  }
+
+  Future<Either<Failure, Me>> _signedIn(Either<Failure, dynamic> res, {String? rememberIdentifier}) async {
     return res.fold((f) async => Left<Failure, Me>(f), (data) async {
       final map = data as Map<String, dynamic>;
       await _store.saveToken(map['token'] as String);
-      await _store.setLastIdentifier(identifier.trim());
+      if (rememberIdentifier != null) await _store.setLastIdentifier(rememberIdentifier);
       final me = Me.fromJson(map['user'] as Map<String, dynamic>);
       await _store.saveMe(me.raw);
-      emit(state.copyWith(status: SessionStatus.signedIn, me: me, expired: false, locale: Locale(me.locale), themeMode: themeFrom(me.theme)));
-      await _store.setLocale(me.locale);
-      await _store.setThemeMode(me.theme);
+      if (me.isGuest) {
+        emit(state.copyWith(status: SessionStatus.signedIn, me: me, expired: false));
+      } else {
+        emit(state.copyWith(status: SessionStatus.signedIn, me: me, expired: false, locale: Locale(me.locale), themeMode: themeFrom(me.theme)));
+        await _store.setLocale(me.locale);
+        await _store.setThemeMode(me.theme);
+      }
       return Right<Failure, Me>(me);
     });
   }
@@ -119,13 +133,13 @@ class SessionCubit extends Cubit<SessionState> {
   Future<void> setLocale(Locale locale) async {
     emit(state.copyWith(locale: locale));
     await _store.setLocale(locale.languageCode);
-    if (state.status == SessionStatus.signedIn) await _api.patch('/profile', {'locale': locale.languageCode});
+    if (state.status == SessionStatus.signedIn && !(state.me?.isGuest ?? false)) await _api.patch('/profile', {'locale': locale.languageCode});
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
     emit(state.copyWith(themeMode: mode));
     await _store.setThemeMode(themeName(mode));
-    if (state.status == SessionStatus.signedIn) await _api.patch('/profile', {'theme': themeName(mode)});
+    if (state.status == SessionStatus.signedIn && !(state.me?.isGuest ?? false)) await _api.patch('/profile', {'theme': themeName(mode)});
   }
 
   String? get lastIdentifier => _store.lastIdentifier;
