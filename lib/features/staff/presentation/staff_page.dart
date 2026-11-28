@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
+import '../../../core/widgets/section_hint.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../core/session/session_cubit.dart';
 import '../../../core/state/load_cubit.dart';
@@ -165,7 +166,7 @@ class _StaffPageState extends State<StaffPage> {
     return Scaffold(
       appBar: widget.embedded ? null : AppBar(title: Text(l.navStaff)),
       floatingActionButton: FloatingActionButton.extended(onPressed: _add, icon: const Icon(Icons.person_add), label: Text(l.addSpecialist)),
-      body: body,
+      body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [const SectionHint(section: 'staff'), Expanded(child: body)]),
     );
   }
 }

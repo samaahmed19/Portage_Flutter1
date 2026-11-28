@@ -6,6 +6,7 @@ import 'core/session/session_cubit.dart';
 import 'core/shell/app_shell.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/focus_keeper.dart';
+import 'core/widgets/keyboard_scope.dart';
 import 'features/auth/presentation/login_page.dart';
 import 'features/auth/presentation/splash_page.dart';
 import 'l10n/app_localizations.dart';
@@ -45,7 +46,8 @@ class _PortageAppState extends State<PortageApp> {
           theme: AppTheme.light(state.locale),
           darkTheme: AppTheme.dark(state.locale),
           themeMode: state.themeMode,
-          builder: (context, child) => FocusKeeper(child: child ?? const SizedBox.shrink()),
+          // Enter / Esc everywhere (from CS Gawda), above the Navigator.
+          builder: (context, child) => KeyboardScope(navigatorKey: _navigatorKey, child: FocusKeeper(child: child ?? const SizedBox.shrink())),
           home: switch (state.status) {
             SessionStatus.unknown => const SplashPage(),
             SessionStatus.signedOut => const LoginPage(),

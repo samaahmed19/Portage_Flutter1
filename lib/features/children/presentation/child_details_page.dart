@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
+import '../../activity_log/activity_log_page.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../core/session/session_cubit.dart';
 import '../../../core/state/load_cubit.dart';
@@ -167,6 +168,8 @@ class _ChildDetailsPageState extends State<ChildDetailsPage> {
                             MaterialPageRoute<void>(builder: (_) => DevicesPage(target: _target, title: p.child?.fullName ?? p.displayName)))),
                         if (me?.canManageCenter ?? false)
                           ActionTile(icon: Icons.swap_horiz, label: l.changeSpecialist, onTap: () => _reassign(p)),
+                        ActionTile(icon: Icons.history, label: l.childHistory, onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(builder: (_) => ActivityLogPage(childId: p.id, childName: p.child?.fullName ?? p.displayName)))),
                       ]),
                       const SizedBox(height: 12),
                       ChildCycleCard(key: _cycle, childId: p.id, editable: me?.canEdit ?? false),

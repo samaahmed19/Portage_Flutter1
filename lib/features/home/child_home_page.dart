@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/session/session_cubit.dart';
+import '../../core/widgets/section_hint.dart';
 import '../../core/utils/l10n_ext.dart';
 import '../../core/widgets/info_rows.dart';
 import '../../core/widgets/states.dart';
@@ -25,6 +26,7 @@ class ChildHomePage extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 720),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(l.welcomeChild(me.displayName), style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+            const SectionHint(section: 'home', padding: EdgeInsets.only(top: 8)),
             const SizedBox(height: 12),
             if (me.usesDefaultPassword) ...[ExplainNote(text: l.defaultPasswordWarning, icon: Icons.warning_amber_outlined), const SizedBox(height: 12)],
             if (!me.profileComplete) ...[ExplainNote(text: l.completeProfileHint, icon: Icons.assignment_ind_outlined), const SizedBox(height: 12)],

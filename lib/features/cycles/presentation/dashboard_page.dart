@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
+import '../../../core/widgets/section_hint.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../core/session/session_cubit.dart';
 import '../../../core/state/load_cubit.dart';
@@ -109,7 +110,8 @@ class _DashboardPageState extends State<DashboardPage> {
               final side = c.maxWidth > maxW ? (c.maxWidth - maxW) / 2 : 0.0;
               final visible = d.layout.order.where((k) => !d.layout.hidden.contains(k)).toList();
               final cards = [for (final k in visible.where((k) => k != 'kpis')) _card(context, d, k)];
-              return ListView(padding: EdgeInsets.fromLTRB(16 + side, 16, 16 + side, 24), children: [
+              return ListView(padding: EdgeInsets.fromLTRB(16 + side, 4, 16 + side, 24), children: [
+                const SectionHint(section: 'dashboard', padding: EdgeInsets.only(top: 8, bottom: 8)),
                 Wrap(spacing: 10, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   Text(d.mine ? l.dashMine : l.dashCenter, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
                   if (_staff != null && _staff!.isNotEmpty)

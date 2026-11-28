@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/di/locator.dart';
+import '../../../core/widgets/section_hint.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../core/errors/failure.dart';
 import '../../../core/session/session_cubit.dart';
@@ -155,6 +156,7 @@ class _CatalogPageState extends State<CatalogPage> {
     return Scaffold(
       floatingActionButton: _canManage ? FloatingActionButton.extended(onPressed: _add, icon: const Icon(Icons.add), label: Text(l.addActivity)) : null,
       body: Column(children: [
+        const SectionHint(section: 'activities'),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
           child: Row(children: [

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
+import '../../../core/widgets/section_hint.dart';
 import '../../../core/session/session_cubit.dart';
 import '../../../core/state/load_cubit.dart';
 import '../../../core/utils/format.dart';
@@ -59,6 +60,7 @@ class _ChildrenPageState extends State<ChildrenPage> {
     return Scaffold(
       floatingActionButton: !(me?.canEdit ?? false) ? null : FloatingActionButton.extended(onPressed: _add, icon: const Icon(Icons.person_add_alt_1), label: Text(l.addChild)),
       body: Column(children: [
+        const SectionHint(section: 'children'),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
           child: ConstrainedBox(

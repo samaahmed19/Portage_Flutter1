@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/draft_controller.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../core/session/session_cubit.dart';
@@ -26,9 +27,10 @@ class CreateChildPage extends StatefulWidget {
 }
 
 class _CreateChildPageState extends State<CreateChildPage> {
-  final _name = TextEditingController();
-  final _nameEn = TextEditingController();
-  final _phone = TextEditingController();
+  // Drafts (from CS Gawda): leaving the form without saving keeps what was typed for next time.
+  final _name = DraftController('child.create.name');
+  final _nameEn = DraftController('child.create.nameEn');
+  final _phone = DraftController('child.create.phone');
   int? _years;
   int _months = 0;
   String? _specialistId;
@@ -69,6 +71,7 @@ class _CreateChildPageState extends State<CreateChildPage> {
       centerId: widget.centerId,
     );
     return res.fold((f) => errorText(l, f), (created) {
+      DraftController.clearAll();
       Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => ChildCreatedPage(created: created)));
       return null;
     });

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/di/locator.dart';
+import '../../../core/widgets/section_hint.dart';
 import '../../../core/errors/failure.dart';
 import '../../../core/session/session_cubit.dart';
 import '../../../core/utils/l10n_ext.dart';
@@ -169,6 +170,7 @@ class _SchedulePageState extends State<SchedulePage> {
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SectionHint(section: 'schedule'),
       Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 4), child: header),
       Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: filters),
       const SizedBox(height: 4),

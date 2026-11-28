@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/draft_controller.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../core/utils/l10n_ext.dart';
@@ -22,10 +23,11 @@ class CreateStaffPage extends StatefulWidget {
 }
 
 class _CreateStaffPageState extends State<CreateStaffPage> {
-  final _name = TextEditingController();
-  final _phone = TextEditingController();
-  final _email = TextEditingController();
-  final _username = TextEditingController();
+  // Drafts (from CS Gawda); the password is never kept.
+  final _name = DraftController('staff.create.name');
+  final _phone = DraftController('staff.create.phone');
+  final _email = DraftController('staff.create.email');
+  final _username = DraftController('staff.create.username');
   final _password = TextEditingController();
   bool _isAdmin = false;
   CreatedStaff? _created;
@@ -50,6 +52,7 @@ class _CreateStaffPageState extends State<CreateStaffPage> {
       centerId: widget.centerId,
     );
     return res.fold((f) => f.fields.containsKey('username') && f.code == 'DUPLICATE_VALUE' ? l.usernameTaken : errorText(l, f), (c) {
+      DraftController.clearAll();
       setState(() => _created = c);
       return null;
     });

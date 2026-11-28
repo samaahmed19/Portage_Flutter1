@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../features/about/dev_team_page.dart';
+import '../../features/search/search_page.dart';
+import '../../features/notifications/presentation/notifications_page.dart';
+import '../../features/activity_log/activity_log_page.dart';
 import '../../features/catalog/presentation/catalog_page.dart';
 import '../../features/children/presentation/children_page.dart';
 import '../../features/cycles/presentation/dashboard_page.dart';
@@ -101,6 +104,21 @@ class _AppShellState extends State<AppShell> {
       Flexible(child: Text(me.centerName ?? context.l.appName, overflow: TextOverflow.ellipsis)),
     ]);
     final actions = <Widget>[
+      // Phase 6 (from CS Gawda / the ERP): search, the activity log for admins, and the notifications bell.
+      if (!me.isChild)
+        IconButton(
+          tooltip: context.l.search,
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),
+          icon: const Icon(Icons.search),
+        ),
+      // On phones the bar is narrow: the log is on the Profile page there.
+      if (wide && (me.isPlatform || me.canManageCenter))
+        IconButton(
+          tooltip: context.l.activityLog,
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ActivityLogPage())),
+          icon: const Icon(Icons.history),
+        ),
+      const NotificationsBell(),
       // On phones the language and theme switches live in the Profile tab (the bar is too narrow).
       if (wide) ...[const LanguageButton(), const ThemeButton()],
       if (!me.isGuest) Padding(

@@ -961,6 +961,153 @@
   "errChildAge": "The assessment covers children from 2 months to 3 years.",
   "errSessionInFuture": "A session is recorded on its day or after.",
   "errSessionsExist": "This cycle already has its sessions.",
+  "actAccountMoved": "Account moved to another center",
+  "actAccountPasswordReset": "Password reset",
+  "actAccountActive": "Account activated",
+  "actAccountDisabled": "Account disabled",
+  "actAssessmentCancelled": "Assessment cancelled",
+  "actAssessmentCompleted": "Assessment finished",
+  "actAssessmentDomainStopped": "Domain stopped (10 in a row)",
+  "actAssessmentStarted": "Assessment started",
+  "actAuthGuestLogin": "Guest visit",
+  "actAuthLogin": "Signed in",
+  "actAuthLoginFailed": "Failed sign-in",
+  "actAuthLogout": "Signed out",
+  "actAuthPasswordChanged": "Password changed",
+  "actAuthSessionRevoked": "A device signed out",
+  "actAuthSessionsRevoked": "Other devices signed out",
+  "actCatalogActivityCreated": "Activity added",
+  "actCatalogActivityDeleted": "Activity deleted",
+  "actCatalogActivityUpdated": "Activity edited",
+  "actCatalogDomainUpdated": "Domain settings changed",
+  "actCatalogImported": "Activities imported",
+  "actCenterBackupAdminReset": "Backup admin reset",
+  "actCenterCreated": "Center created",
+  "actCenterUpdated": "Center edited",
+  "actChildCreated": "Child account created",
+  "actChildPasswordReset": "Child password reset",
+  "actChildReassigned": "Specialist changed",
+  "actChildSessionRevoked": "A device signed out of the child account",
+  "actChildSessionsRevoked": "All devices signed out of the child account",
+  "actProfileContactsReplaced": "Contacts changed",
+  "actProfilePhotoRemoved": "Photo removed",
+  "actProfilePhotoSet": "Photo changed",
+  "actProfileUpdated": "Profile edited",
+  "actSessionUpdated": "Session recorded or moved",
+  "actSessionsGenerated": "Cycle sessions created",
+  "actStaffCreated": "Specialist added",
+  "actStaffDeleted": "Specialist removed",
+  "actStaffPasswordReset": "Specialist password reset",
+  "actStaffSessionsRevoked": "Specialist devices signed out",
+  "actStaffAdminGranted": "Admin rights given",
+  "actStaffAdminRevoked": "Admin rights removed",
+  "actWeeklyPlanCreated": "Weekly plan sent",
+  "actWeeklyPlanHomeMarked": "Marked at home",
+  "actWeeklyPlanItemChecked": "Activity re-tested",
+  "notifications": "Notifications",
+  "notificationsUnread": "Notifications ({count} new)",
+  "@notificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markAllRead": "Mark all as read",
+  "noNotifications": "No notifications",
+  "noNotificationsHint": "New plans, marks at home and session changes appear here.",
+  "unreadLabel": "Unread",
+  "notifPlanCreated": "A new weekly plan arrived: {count} activities to practise at home.",
+  "@notifPlanCreated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifHomeMarked": "{name}: the guardian marked activities at home ({count}).",
+  "@notifHomeMarked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifItemMastered": "The specialist confirmed a mastered activity: {text}",
+  "@notifItemMastered": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "notifItemsMastered": "The specialist confirmed {count} mastered activities.",
+  "@notifItemsMastered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifSessionMoved": "Session {no} moved to {when}.",
+  "@notifSessionMoved": {
+    "placeholders": {
+      "no": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSessionCancelled": "Session {no} was cancelled.",
+  "@notifSessionCancelled": {
+    "placeholders": {
+      "no": {
+        "type": "int"
+      }
+    }
+  },
+  "activityLog": "Activity log",
+  "childHistory": "History",
+  "childHistoryOf": "History: {name}",
+  "@childHistoryOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "logEmpty": "Nothing recorded yet.",
+  "logAssessments": "Assessments",
+  "logPlans": "Plans",
+  "logSessions": "Sessions",
+  "logChildren": "Children",
+  "logStaff": "Specialists",
+  "logSignIns": "Sign-ins",
+  "loadMore": "Load more",
+  "search": "Search",
+  "searchPlaceholder": "Name, username or phone",
+  "searchHintTitle": "Search everything",
+  "searchHint": "Type two letters or more. Arabic spelling variants (أ إ آ، ة ه، ى ي) match.",
+  "clear": "Clear",
+  "showTips": "Show section tips",
+  "hideTips": "Hide tips",
+  "hintDashboardWhat": "Your day at a glance: sessions, assessments due, plans to re-test.",
+  "hintDashboardTip": "Tap a number or a child to open it; \"Arrange\" orders and hides the cards.",
+  "hintChildrenWhat": "Every child you follow, with their account and assessments.",
+  "hintChildrenTip": "Open a child for the cycle, sessions, plans and history.",
+  "hintScheduleWhat": "One session a week for each child, eight in a cycle.",
+  "hintScheduleTip": "Record attended or missed on the day; moving a session can move the following ones.",
+  "hintStaffWhat": "The specialists of the center and their children.",
+  "hintStaffTip": "Give admin rights from the menu next to a name.",
+  "hintActivitiesWhat": "The Portage activities, by domain and age.",
+  "hintActivitiesTip": "Assessments copy the activities when they start, so edits never change a running one.",
+  "hintHomeWhat": "This week's plan and the next session.",
+  "hintHomeTip": "Mark each activity \"Did it\" or \"Did not\" during the week.",
   "errPlanArchived": "This plan was replaced by a newer one. Open the current plan.",
   "masteredLabel": "Mastered",
   "masteredCount": "{count} mastered",
