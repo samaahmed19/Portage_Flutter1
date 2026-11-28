@@ -12,6 +12,7 @@ import '../../../core/widgets/password_field.dart';
 import '../../../core/widgets/states.dart';
 import '../../assessment/assessment_entry_page.dart';
 import '../../assessment/presentation/assessment_history_card.dart';
+import '../../cycles/presentation/child_cycle_card.dart';
 import '../../weekly_plan/presentation/weekly_plan_page.dart';
 import '../../profile/data/account_target.dart';
 import '../../profile/data/profile_models.dart';
@@ -35,6 +36,7 @@ class _ChildDetailsPageState extends State<ChildDetailsPage> {
   late final AccountTarget _target = AccountTarget.child(widget.childId);
   final _history = GlobalKey<AssessmentHistoryCardState>();
   final _plans = GlobalKey<WeeklyPlansCardState>();
+  final _cycle = GlobalKey<ChildCycleCardState>();
   late final LoadCubit<Profile> _cubit = LoadCubit(() => sl<ProfileRepository>().load(_target));
 
   @override
@@ -157,6 +159,7 @@ class _ChildDetailsPageState extends State<ChildDetailsPage> {
                               MaterialPageRoute<void>(builder: (_) => AssessmentEntryPage(childId: p.id, childName: p.child?.fullName ?? p.displayName)));
                           _history.currentState?.reload();
                           _plans.currentState?.reload();
+                          _cycle.currentState?.reload();
                         }),
                         ActionTile(icon: Icons.edit_outlined, label: l.editProfile, onTap: () => _edit(p)),
                         ActionTile(icon: Icons.password_outlined, label: l.resetPassword, onTap: () => _resetPassword(p)),
@@ -165,6 +168,8 @@ class _ChildDetailsPageState extends State<ChildDetailsPage> {
                         if (me?.canManageCenter ?? false)
                           ActionTile(icon: Icons.swap_horiz, label: l.changeSpecialist, onTap: () => _reassign(p)),
                       ]),
+                      const SizedBox(height: 12),
+                      ChildCycleCard(key: _cycle, childId: p.id, editable: me?.canEdit ?? false),
                       const SizedBox(height: 12),
                       AssessmentHistoryCard(key: _history, childId: p.id),
                       const SizedBox(height: 12),

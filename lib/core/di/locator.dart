@@ -10,6 +10,7 @@ import '../../features/assessment/data/assessment_repository.dart';
 import '../../features/weekly_plan/data/weekly_plan_repository.dart';
 import '../../features/catalog/data/catalog_repository.dart';
 import '../../features/children/data/children_repository.dart';
+import '../../features/cycles/data/cycles_repository.dart';
 import '../../features/platform/data/platform_repository.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/staff/data/staff_repository.dart';
@@ -38,5 +39,6 @@ Future<void> setupLocator() async {
     ..registerLazySingleton(() => PlatformRepository(api))
     ..registerLazySingleton(() => CatalogRepository(api))
     ..registerLazySingleton(() => AssessmentRepository(api))
-    ..registerLazySingleton(() => WeeklyPlanRepository(api));
+    ..registerLazySingleton(() => WeeklyPlanRepository(api))
+    ..registerLazySingleton(() => CyclesRepository(api));
 }

@@ -31,6 +31,10 @@ String errorText(AppLocalizations l, Failure f) => switch (f.code) {
       'PDF_NOT_AVAILABLE' => l.errPdfNotAvailable,
       'PLAN_ITEMS_INVALID' => l.errPlanItemsInvalid,
       'PLAN_ARCHIVED' => l.errPlanArchived,
+      'ASSESSMENT_NOT_DUE' => l.errAssessmentNotDue,
+      'CHILD_TOO_YOUNG' || 'CHILD_TOO_OLD' => l.errChildAge,
+      'SESSION_IN_FUTURE' => l.errSessionInFuture,
+      'SESSIONS_EXIST' => l.errSessionsExist,
       'VALIDATION_FAILED' || 'INVALID_ID' => l.errValidation,
       _ => l.errGeneric,
     };

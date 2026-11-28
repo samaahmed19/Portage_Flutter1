@@ -206,8 +206,10 @@ class AssessmentRepository {
       (await _api.get('/children/$childId/assessments')).map((d) => listOf(d).map(Assessment.fromJson).toList());
 
   /// Starts one; a running one comes back as a Failure with code ASSESSMENT_IN_PROGRESS and fields.assessmentId.
-  Future<Either<Failure, Assessment>> start(String childId) async =>
-      (await _api.post('/children/$childId/assessments')).map((d) => Assessment.fromJson(d as Map<String, dynamic>));
+  /// [reason] (center admins only) starts the next assessment before it is due; it is audited.
+  Future<Either<Failure, Assessment>> start(String childId, {String? reason}) async =>
+      (await _api.post('/children/$childId/assessments', {if (reason != null) 'override': true, if (reason != null) 'reason': reason}))
+          .map((d) => Assessment.fromJson(d as Map<String, dynamic>));
 
   Future<Either<Failure, Assessment>> get(String id) async =>
       (await _api.get('/assessments/$id')).map((d) => Assessment.fromJson(d as Map<String, dynamic>));

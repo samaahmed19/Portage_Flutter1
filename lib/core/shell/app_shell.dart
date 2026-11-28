@@ -5,6 +5,8 @@ import 'package:get_storage/get_storage.dart';
 import '../../features/about/dev_team_page.dart';
 import '../../features/catalog/presentation/catalog_page.dart';
 import '../../features/children/presentation/children_page.dart';
+import '../../features/cycles/presentation/dashboard_page.dart';
+import '../../features/cycles/presentation/schedule_page.dart';
 import '../../features/home/child_home_page.dart';
 import '../../features/platform/presentation/accounts_page.dart';
 import '../../features/platform/presentation/centers_page.dart';
@@ -46,8 +48,10 @@ class _AppShellState extends State<AppShell> {
     final l = context.l;
     final profile = _Dest('profile', Icons.account_circle_outlined, l.navProfile, const ProfilePage());
     final activities = _Dest('activities', Icons.extension_outlined, l.navActivities, const CatalogPage());
+    final dashboard = _Dest('dashboard', Icons.space_dashboard_outlined, l.navDashboard, const DashboardPage());
     if (me.isPlatform) {
       return [
+        dashboard,
         _Dest('centers', Icons.apartment_outlined, l.navCenters, const CentersPage()),
         _Dest('accounts', Icons.manage_accounts_outlined, l.navAccounts, const AccountsPage()),
         activities,
@@ -58,7 +62,9 @@ class _AppShellState extends State<AppShell> {
       return [_Dest('home', Icons.home_outlined, l.navHome, const ChildHomePage()), profile];
     }
     return [
+      dashboard,
       _Dest('children', Icons.child_care_outlined, l.navChildren, const ChildrenPage()),
+      _Dest('schedule', Icons.calendar_month_outlined, l.navSchedule, const SchedulePage()),
       if (me.canManageCenter) _Dest('staff', Icons.groups_outlined, l.navStaff, const StaffPage()),
       activities,
       if (!me.isGuest) profile,
@@ -136,6 +142,8 @@ class _AppShellState extends State<AppShell> {
       body: body,
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
+        // Six sections do not fit six labels at 360 px: only the selected one keeps its label.
+        labelBehavior: dests.length > 5 ? NavigationDestinationLabelBehavior.onlyShowSelected : NavigationDestinationLabelBehavior.alwaysShow,
         onDestinationSelected: select,
         destinations: [for (final d in dests) NavigationDestination(icon: Icon(d.icon), label: d.label)],
       ),

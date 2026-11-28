@@ -724,6 +724,243 @@
   "allDomainsDoneTitle": "Every domain is done",
   "allDomainsDoneBody": "Finish the assessment now and open the errors report to choose the weekly plan.",
   "finishAndOpenReport": "Finish and open the report",
+  "navDashboard": "Dashboard",
+  "navSchedule": "Sessions",
+  "cycleTitle": "Assessment cycle",
+  "cycleNumber": "Cycle {no}",
+  "@cycleNumber": {
+    "placeholders": {
+      "no": {
+        "type": "int"
+      }
+    }
+  },
+  "cycleShort": "C{no}",
+  "@cycleShort": {
+    "placeholders": {
+      "no": {
+        "type": "int"
+      }
+    }
+  },
+  "cycleWeekOf": "Week {week} of {total}",
+  "@cycleWeekOf": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cycleRunning": "Running",
+  "cycleDue": "Assessment due",
+  "cycleOverdue": "Assessment late",
+  "cycleStarted": "Cycle started",
+  "nextAssessmentOn": "Next assessment",
+  "inDays": "in {count} days",
+  "@inDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysLate": "{count} days late",
+  "@daysLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attendance": "Attendance",
+  "doneMissed": "{doneN} attended, {missedN} missed",
+  "@doneMissed": {
+    "placeholders": {
+      "doneN": {
+        "type": "int"
+      },
+      "missedN": {
+        "type": "int"
+      }
+    }
+  },
+  "noSessionsYet": "No sessions recorded yet",
+  "childAge": "Age today",
+  "firstAssessmentNeeded": "The first assessment opens the first cycle: then one session a week for {count} weeks, and a new assessment.",
+  "@firstAssessmentNeeded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstAssessmentRunning": "The first assessment is running. Finishing it opens the first cycle and its weekly sessions.",
+  "weeklySessions": "Weekly sessions",
+  "showAll": "Show all ({count})",
+  "@showAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showLess": "Show less",
+  "generateSessions": "Create this cycle's sessions",
+  "allSessionsRecorded": "Every session of this cycle is recorded.",
+  "progressAcrossAssessments": "Progress across assessments",
+  "domainsInLastAssessment": "What the child can do now, by domain",
+  "canDoCount": "Can do",
+  "guardianNoCycle": "The weekly sessions appear here after the first assessment.",
+  "nextSession": "Next session",
+  "noUpcomingSession": "No session scheduled",
+  "sessionNumber": "Session {no} of {total}",
+  "@sessionNumber": {
+    "placeholders": {
+      "no": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "assessmentDay": "Assessment day",
+  "assessmentDayHint": "This is the last session of the cycle: the day the next assessment is due.",
+  "sessionScheduled": "Scheduled",
+  "sessionDone": "Attended",
+  "sessionMissed": "Missed",
+  "sessionCancelled": "Cancelled",
+  "sessionToRecord": "To record",
+  "sessionStatus": "What happened",
+  "sessionTime": "Day and time",
+  "sessionNotes": "Session notes (staff only)",
+  "sessionNotesHint": "What was practised, how the child responded",
+  "moveFollowingSessions": "Move the following sessions too",
+  "moveFollowingSessionsHint": "Keeps one session a week after the new day.",
+  "previousWeek": "Previous week",
+  "nextWeek": "Next week",
+  "thisWeek": "This week",
+  "noSessionsToday": "No sessions today.",
+  "noSessionsWeek": "No sessions this week",
+  "noSessionsWeekHint": "Sessions are created when an assessment is finished: one a week for the cycle.",
+  "assessmentNotDueTitle": "The next assessment is not due yet",
+  "assessmentNotDueBody": "Assessments are every two months. The next one is due on {date} and opens one week before ({count} days left).",
+  "@assessmentNotDueBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "assessmentAgeTitle": "Outside the assessment ages",
+  "childTooYoung": "The assessment starts from {count} months of age.",
+  "@childTooYoung": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "childTooOld": "This version covers children up to {count} months (Part 1).",
+  "@childTooOld": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startEarly": "Start before the due day",
+  "startEarlyTitle": "Start the assessment early",
+  "startEarlyBody": "Center admins can start the next assessment early. The reason is kept in the record.",
+  "startEarlyReason": "Reason",
+  "dashMine": "My children",
+  "dashCenter": "The center",
+  "allSpecialists": "All specialists",
+  "arrangeDashboard": "Arrange",
+  "arrangeDashboardHint": "Drag to change the order; switch a card off to hide it. Saved on your account.",
+  "resetLayout": "Default",
+  "dashAllHidden": "Every card is hidden",
+  "dashAllHiddenHint": "Use \"Arrange\" to show cards again.",
+  "dashKpis": "Numbers",
+  "dashToday": "Today's sessions",
+  "dashWeek": "Next 7 days",
+  "dashDue": "Assessments due",
+  "dashRetest": "Plans to re-test",
+  "dashAttention": "Needs attention",
+  "dashSessionsTrend": "Sessions per week",
+  "dashMasteredTrend": "Mastered per week",
+  "dashDomains": "Domains (latest assessments)",
+  "kpiChildren": "Children",
+  "kpiInCycle": "{count} in a cycle",
+  "@kpiInCycle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kpiSessionsToday": "Sessions today",
+  "kpiThisWeek": "{count} in 7 days",
+  "@kpiThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kpiDue": "Assessments due",
+  "kpiOverdue": "{count} late",
+  "@kpiOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kpiToRecord": "Sessions to record",
+  "last8Weeks": "last 8 weeks",
+  "kpiHomeRate": "Done at home",
+  "kpiToRetest": "{count} to re-test",
+  "@kpiToRetest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kpiMastered30": "Mastered in 30 days",
+  "kpiFirstNeeded": "Need a first assessment",
+  "kpiInProgress": "{count} running",
+  "@kpiInProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noneDue": "No assessment is due.",
+  "assessmentRunning": "Running",
+  "noRetest": "Nothing to re-test.",
+  "noAttention": "Nothing needs attention.",
+  "attentionMissed": "Missed {count} sessions in 4 weeks",
+  "@attentionMissed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attentionNoAssessment": "No assessment yet",
+  "errAssessmentNotDue": "The next assessment is not due yet.",
+  "errChildAge": "The assessment covers children from 2 months to 3 years.",
+  "errSessionInFuture": "A session is recorded on its day or after.",
+  "errSessionsExist": "This cycle already has its sessions.",
   "errPlanArchived": "This plan was replaced by a newer one. Open the current plan.",
   "masteredLabel": "Mastered",
   "masteredCount": "{count} mastered",

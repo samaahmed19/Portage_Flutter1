@@ -5,6 +5,7 @@ import '../../core/session/session_cubit.dart';
 import '../../core/utils/l10n_ext.dart';
 import '../../core/widgets/info_rows.dart';
 import '../../core/widgets/states.dart';
+import '../cycles/presentation/child_cycle_card.dart';
 import '../weekly_plan/presentation/weekly_plan_page.dart';
 
 /// The guardian's home on the child account: welcome, who follows the child, profile reminders, and this
@@ -31,6 +32,8 @@ class ChildHomePage extends StatelessWidget {
               InfoRow(label: l.specialist, value: me.specialistName ?? ''),
               InfoRow(label: l.center, value: me.centerName ?? ''),
             ]),
+            const SizedBox(height: 12),
+            ChildCycleCard(childId: me.id, guardianView: true),
             const SizedBox(height: 12),
             Text(l.thisWeekAtHome, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
