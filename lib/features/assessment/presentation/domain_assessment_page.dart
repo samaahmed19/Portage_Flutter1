@@ -6,6 +6,7 @@ import '../../../core/session/session_cubit.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/states.dart';
 import '../../catalog/presentation/catalog_labels.dart';
+import '../../weekly_plan/presentation/plan_badges.dart';
 import '../data/assessment_repository.dart';
 import 'errors_report_page.dart';
 
@@ -263,7 +264,13 @@ class _ItemRow extends StatelessWidget {
               child: Text('${item.itemNo}', style: TextStyle(fontSize: 12, color: fail ? s.onErrorContainer : s.onSurface)),
             ),
             const SizedBox(width: 12),
-            Expanded(child: Text(item.textAr, style: t.textTheme.bodyLarge)),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(item.textAr, style: t.textTheme.bodyLarge),
+                // Feature 4: failed here, confirmed as mastered later after the weekly plan.
+                if (item.mastered) const Padding(padding: EdgeInsets.only(top: 4), child: MasteredBadge()),
+              ]),
+            ),
             const SizedBox(width: 8),
             if (saving)
               const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2))

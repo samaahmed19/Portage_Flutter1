@@ -116,6 +116,7 @@ class _AssessmentOverviewPageState extends State<AssessmentOverviewPage> {
                           icon: Icons.assignment_late_outlined,
                           children: [
                             Text(l.errorsReportIntro(a.failed)),
+                            if (a.mastered > 0) ...[const SizedBox(height: 8), Text(l.masteredSinceIntro(a.mastered))],
                             const SizedBox(height: 12),
                             FilledButton.icon(onPressed: _openReport, icon: const Icon(Icons.fact_check_outlined), label: Text(l.openErrorsReport)),
                           ],
@@ -205,6 +206,7 @@ class _DomainCard extends StatelessWidget {
                   : l.domainCounts(d.answered, d.totalItems, d.passed, d.failed),
               style: t.textTheme.bodySmall,
             ),
+            if (d.mastered > 0) Padding(padding: const EdgeInsets.only(top: 4), child: Text(l.masteredCount(d.mastered), style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.primary))),
             if (d.status == 'in_progress' && d.consecutiveFails > 0)
               Padding(
                 padding: const EdgeInsets.only(top: 4),

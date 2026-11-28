@@ -724,6 +724,46 @@
   "allDomainsDoneTitle": "Every domain is done",
   "allDomainsDoneBody": "Finish the assessment now and open the errors report to choose the weekly plan.",
   "finishAndOpenReport": "Finish and open the report",
+  "errPlanArchived": "This plan was replaced by a newer one. Open the current plan.",
+  "masteredLabel": "Mastered",
+  "masteredCount": "{count} mastered",
+  "@masteredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "masteredSinceIntro": "{count} of these activities were mastered later, after the weekly plans.",
+  "@masteredSinceIntro": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDoneLabel": "Done at home",
+  "homeNotDoneLabel": "Not done at home",
+  "homeOpenLabel": "Not marked yet",
+  "homeDoneAction": "Did it",
+  "homeNotDoneAction": "Did not",
+  "masteredAction": "Mastered",
+  "notYetAction": "Not yet",
+  "notYetLabel": "Still practising",
+  "toCheckLabel": "To re-test",
+  "toCheckCount": "{count} to re-test",
+  "@toCheckCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "atHomeThisWeek": "At home this week",
+  "retestTitle": "Re-test at the center",
+  "planGuardianHint": "Practise these activities with your child during the week. Next to each one, mark \"Did it\" or \"Did not\". The specialist will re-test them in the next session.",
+  "planReplacedNote": "This plan was replaced by a newer one; it is kept for the record.",
+  "planRetestHint": "In the session, re-test each activity yourself. Activities the guardian marked as done are highlighted. \"Mastered\" moves the activity out of the errors and shows a check on the assessment; \"Not yet\" keeps it as an error.",
   "errPlanItemsInvalid": "Choose activities the child could not do in this assessment (1 to 20).",
   "poweredBy": "Powered by",
   "devTeam": "Development team",

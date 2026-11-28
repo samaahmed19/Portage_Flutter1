@@ -8,6 +8,7 @@ import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/info_rows.dart';
 import '../../../core/widgets/states.dart';
 import '../../weekly_plan/data/weekly_plan_repository.dart';
+import '../../weekly_plan/presentation/plan_badges.dart';
 import '../../weekly_plan/presentation/weekly_plan_page.dart';
 import '../data/assessment_repository.dart';
 
@@ -49,15 +50,15 @@ class _ErrorsReportPageState extends State<ErrorsReportPage> {
     setState(() {
       a.fold((f) => _failure = f, (v) => _assessment = v);
       e.fold((f) => _failure ??= f, (v) => _groups = v);
-      // Start on the first domain that has errors.
+      // Start on the first domain that still has activities to train.
       final sections = _sections();
-      final first = sections.indexWhere((s) => s.$2.isNotEmpty);
+      final first = sections.indexWhere((s) => s.$2.any((i) => !i.mastered));
       _index = first < 0 ? 0 : first;
     });
   }
 
   /// Every assessed domain (five sections), with its failed activities (possibly none).
-  List<(DomainProgress, List<({String id, int itemNo, String text, String? ageLabel})>)> _sections() {
+  List<(DomainProgress, List<ErrorItem>)> _sections() {
     final a = _assessment, g = _groups;
     if (a == null || g == null) return const [];
     return [
@@ -66,7 +67,7 @@ class _ErrorsReportPageState extends State<ErrorsReportPage> {
     ];
   }
 
-  int _selectedIn(List<({String id, int itemNo, String text, String? ageLabel})> items) => items.where((i) => _selected.contains(i.id)).length;
+  int _selectedIn(List<ErrorItem> items) => items.where((i) => _selected.contains(i.id)).length;
 
   void _toggle(String id) {
     setState(() {
@@ -137,6 +138,8 @@ class _ErrorsReportPageState extends State<ErrorsReportPage> {
     } else {
       final cur = sections[_index.clamp(0, sections.length - 1)];
       final editable = canEdit && a.status == 'completed';
+      // Feature 4: an activity mastered after a weekly plan stays in the report with a check, but cannot be chosen again.
+      final open = cur.$2.where((i) => !i.mastered).toList();
       body = Column(children: [
         // Steps: the domains of the report.
         Material(
@@ -152,10 +155,15 @@ class _ErrorsReportPageState extends State<ErrorsReportPage> {
                 final s = sections[i];
                 final chosen = _selectedIn(s.$2);
                 final on = i == _index;
+                final left = s.$2.where((x) => !x.mastered).length;
+                final mastered = s.$2.length - left;
                 return _DomainStep(
                   number: i + 1,
                   title: s.$1.name(locale),
-                  subtitle: s.$2.isEmpty ? l.noErrorsShort : l.errorsCount(s.$2.length),
+                  subtitle: [
+                    if (s.$2.isEmpty) l.noErrorsShort else l.errorsCount(left),
+                    if (mastered > 0) l.masteredCount(mastered),
+                  ].join(' · '),
                   chosen: chosen,
                   selected: on,
                   onTap: () => setState(() => _index = i),
@@ -174,11 +182,11 @@ class _ErrorsReportPageState extends State<ErrorsReportPage> {
                   if (canEdit && a.status != 'completed') ...[ExplainNote(text: l.finishBeforePlan, icon: Icons.info_outline), const SizedBox(height: 12)],
                   Row(children: [
                     Expanded(child: Text(cur.$1.name(locale), style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
-                    if (editable && cur.$2.isNotEmpty)
+                    if (editable && open.isNotEmpty)
                       TextButton(
                         onPressed: () => setState(() {
-                          final all = cur.$2.every((i) => _selected.contains(i.id));
-                          for (final i in cur.$2) {
+                          final all = open.every((i) => _selected.contains(i.id));
+                          for (final i in open) {
                             if (all) {
                               _selected.remove(i.id);
                             } else if (_selected.length < _max) {
@@ -186,7 +194,7 @@ class _ErrorsReportPageState extends State<ErrorsReportPage> {
                             }
                           }
                         }),
-                        child: Text(cur.$2.every((i) => _selected.contains(i.id)) ? l.clearDomain : l.selectDomain),
+                        child: Text(open.every((i) => _selected.contains(i.id)) ? l.clearDomain : l.selectDomain),
                       ),
                   ]),
                   const SizedBox(height: 8),
@@ -202,22 +210,25 @@ class _ErrorsReportPageState extends State<ErrorsReportPage> {
                         ),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(14),
-                          onTap: editable ? () => _toggle(it.id) : null,
+                          onTap: editable && !it.mastered ? () => _toggle(it.id) : null,
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(minHeight: 56),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                               child: Row(children: [
-                                if (editable)
+                                if (editable && !it.mastered)
                                   Checkbox(value: _selected.contains(it.id), onChanged: (_) => _toggle(it.id))
                                 else
                                   const SizedBox(width: 8),
-                                CircleAvatar(radius: 16, backgroundColor: t.colorScheme.errorContainer, child: Text('${it.itemNo}', style: TextStyle(fontSize: 12, color: t.colorScheme.onErrorContainer))),
+                                it.mastered
+                                    ? CircleAvatar(radius: 16, backgroundColor: t.colorScheme.primary, child: Icon(Icons.check, size: 18, color: t.colorScheme.onPrimary))
+                                    : CircleAvatar(radius: 16, backgroundColor: t.colorScheme.errorContainer, child: Text('${it.itemNo}', style: TextStyle(fontSize: 12, color: t.colorScheme.onErrorContainer))),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                     Text(it.text, style: t.textTheme.bodyLarge),
                                     if ((it.ageLabel ?? '').isNotEmpty) Text(it.ageLabel!, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+                                    if (it.mastered) const Padding(padding: EdgeInsets.only(top: 4), child: MasteredBadge()),
                                   ]),
                                 ),
                               ]),

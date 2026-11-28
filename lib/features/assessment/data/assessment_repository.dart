@@ -16,6 +16,7 @@ class DomainProgress {
     required this.failed,
     required this.consecutiveFails,
     required this.stopAfter,
+    this.mastered = 0,
     this.stoppedAtPosition,
     this.nextPosition,
   });
@@ -32,6 +33,9 @@ class DomainProgress {
   final int failed;
   final int consecutiveFails;
   final int stopAfter;
+
+  /// Failed here, later confirmed as mastered after a weekly plan.
+  final int mastered;
   final int? stoppedAtPosition;
   final int? nextPosition;
 
@@ -49,6 +53,7 @@ class DomainProgress {
         failed: intOf(j['failed']),
         consecutiveFails: intOf(j['consecutiveFails']),
         stopAfter: intOf(j['stopAfter']),
+        mastered: intOf(j['mastered']),
         stoppedAtPosition: j['stoppedAtPosition'] == null ? null : intOf(j['stoppedAtPosition']),
         nextPosition: j['nextPosition'] == null ? null : intOf(j['nextPosition']),
       );
@@ -71,6 +76,7 @@ class Assessment {
     required this.passed,
     required this.failed,
     required this.domains,
+    this.mastered = 0,
     this.completedAt,
   });
 
@@ -91,6 +97,7 @@ class Assessment {
   final int answered;
   final int passed;
   final int failed;
+  final int mastered;
   final List<DomainProgress> domains;
 
   bool get open => status == 'in_progress';
@@ -114,6 +121,7 @@ class Assessment {
       answered: intOf(totals['answered']),
       passed: intOf(totals['passed']),
       failed: intOf(totals['failed']),
+      mastered: intOf(totals['mastered']),
       domains: listOf(j['domains']).map(DomainProgress.fromJson).toList(),
     );
   }
@@ -131,6 +139,7 @@ class AssessmentItem {
     required this.result,
     required this.isNext,
     required this.locked,
+    this.masteredAt,
   });
 
   final String id;
@@ -146,6 +155,10 @@ class AssessmentItem {
   final bool isNext;
   final bool locked;
 
+  /// Failed in the session, then confirmed as mastered by the specialist after the weekly plan.
+  final DateTime? masteredAt;
+  bool get mastered => masteredAt != null;
+
   factory AssessmentItem.fromJson(Map<String, dynamic> j) => AssessmentItem(
         id: str(j['id']),
         position: intOf(j['position']),
@@ -157,6 +170,7 @@ class AssessmentItem {
         result: strOrNull(j['result']),
         isNext: boolOf(j['isNext']),
         locked: boolOf(j['locked']),
+        masteredAt: dateOf(j['masteredAt']),
       );
 }
 
@@ -169,13 +183,16 @@ class AnswerOutcome {
   final bool readyToFinish;
 }
 
+/// One activity of the errors report.
+typedef ErrorItem = ({String id, int itemNo, String text, String? ageLabel, bool mastered});
+
 class ErrorsGroup {
   const ErrorsGroup(this.domainId, this.nameAr, this.nameEn, this.items);
 
   final String domainId;
   final String nameAr;
   final String nameEn;
-  final List<({String id, int itemNo, String text, String? ageLabel})> items;
+  final List<ErrorItem> items;
 
   String name(String locale) => locale == 'ar' || nameEn.isEmpty ? nameAr : nameEn;
 }
@@ -218,7 +235,7 @@ class AssessmentRepository {
         final m = d as Map<String, dynamic>;
         return listOf(m['domains']).map((g) {
           final items = listOf(g['items'])
-              .map((i) => (id: str(i['id']), itemNo: intOf(i['itemNo']), text: str(i['textAr']), ageLabel: strOrNull(i['ageLabel'])))
+              .map((i) => (id: str(i['id']), itemNo: intOf(i['itemNo']), text: str(i['textAr']), ageLabel: strOrNull(i['ageLabel']), mastered: boolOf(i['mastered'])))
               .toList();
           return ErrorsGroup(str(g['domainId']), str(g['nameAr']), str(g['nameEn']), items);
         }).toList();

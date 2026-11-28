@@ -30,6 +30,7 @@ String errorText(AppLocalizations l, Failure f) => switch (f.code) {
       'IMPORT_PARSE_FAILED' => l.errImportParse,
       'PDF_NOT_AVAILABLE' => l.errPdfNotAvailable,
       'PLAN_ITEMS_INVALID' => l.errPlanItemsInvalid,
+      'PLAN_ARCHIVED' => l.errPlanArchived,
       'VALIDATION_FAILED' || 'INVALID_ID' => l.errValidation,
       _ => l.errGeneric,
     };

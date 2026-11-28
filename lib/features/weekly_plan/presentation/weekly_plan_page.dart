@@ -1,7 +1,11 @@
+import 'package:dartz/dartz.dart' show Either;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
+import '../../../core/errors/error_text.dart';
+import '../../../core/errors/failure.dart';
+import '../../../core/session/session_cubit.dart';
 import '../../../core/share/share_actions.dart';
 import '../../../core/state/load_cubit.dart';
 import '../../../core/utils/format.dart';
@@ -10,6 +14,7 @@ import '../../../core/widgets/celebration.dart';
 import '../../../core/widgets/info_rows.dart';
 import '../../../core/widgets/states.dart';
 import '../data/weekly_plan_repository.dart';
+import 'plan_badges.dart';
 
 /// The weekly home plan: the activities the specialist chose from the errors report, grouped by domain.
 /// The guardian sees the active plan on the child's home.
@@ -56,20 +61,149 @@ class _WeeklyPlanPageState extends State<WeeklyPlanPage> {
         builder: (context, state) => switch (state) {
           Loading() => const LoadingView(),
           LoadFailed(:final failure) => ErrorView(failure: failure, onRetry: _cubit.reload),
-          Loaded(data: final p) => ListView(padding: const EdgeInsets.all(16), children: [
-              Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 820), child: WeeklyPlanCard(plan: p))),
-            ]),
+          Loaded(data: final p) => RefreshIndicator(
+              onRefresh: () => _cubit.reload(quiet: true),
+              child: ListView(padding: const EdgeInsets.all(16), children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 820),
+                    child: WeeklyPlanFollowUp(key: ValueKey(p.id), plan: p, onChanged: _cubit.set),
+                  ),
+                ),
+              ]),
+            ),
         },
       ),
     );
   }
 }
 
-/// The plan as a card that can be copied, captured, downloaded, sent and printed.
-class WeeklyPlanCard extends StatelessWidget {
-  const WeeklyPlanCard({super.key, required this.plan});
+/// Feature 4: the same plan for the specialist and the guardian, with what each of them can do on it.
+/// The guardian (child account) marks each activity of the active plan as done or not done at home;
+/// the specialist re-tests the activities in the next session and confirms the ones the child mastered.
+class WeeklyPlanFollowUp extends StatefulWidget {
+  const WeeklyPlanFollowUp({super.key, required this.plan, this.onChanged});
 
   final WeeklyPlan plan;
+  final ValueChanged<WeeklyPlan>? onChanged;
+
+  @override
+  State<WeeklyPlanFollowUp> createState() => _WeeklyPlanFollowUpState();
+}
+
+class _WeeklyPlanFollowUpState extends State<WeeklyPlanFollowUp> {
+  late WeeklyPlan _plan = widget.plan;
+  final _busy = <String>{};
+  String? _error;
+
+  @override
+  void didUpdateWidget(covariant WeeklyPlanFollowUp old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.plan, widget.plan)) _plan = widget.plan;
+  }
+
+  Future<void> _change(PlanItem item, Future<Either<Failure, WeeklyPlan>> Function() call) async {
+    final l = context.l;
+    setState(() {
+      _busy.add(item.id);
+      _error = null;
+    });
+    final res = await call();
+    if (!mounted) return;
+    setState(() => _busy.remove(item.id));
+    res.fold(
+      (f) => setState(() => _error = errorText(l, f)),
+      (p) {
+        setState(() => _plan = p);
+        widget.onChanged?.call(p);
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final me = context.select((SessionCubit c) => c.state.me);
+    final p = _plan;
+    final repo = sl<WeeklyPlanRepository>();
+    final guardian = me != null && me.isChild && me.canEdit && me.id == p.childId && p.active;
+    final staff = me != null && (me.isStaff || me.isPlatform) && me.canEdit;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (guardian) ...[ExplainNote(text: l.planGuardianHint, icon: Icons.home_outlined), const SizedBox(height: 12)],
+      if (me != null && me.isChild && !p.active) ...[ExplainNote(text: l.planReplacedNote), const SizedBox(height: 12)],
+      if (staff) ...[ExplainNote(text: l.planRetestHint, icon: Icons.fact_check_outlined), const SizedBox(height: 12)],
+      PlanProgressCard(progress: p.progress),
+      const SizedBox(height: 12),
+      if (_error != null) ...[FormErrorBar(message: _error), const SizedBox(height: 8)],
+      WeeklyPlanCard(
+        plan: p,
+        busy: _busy,
+        onHome: guardian ? (item, value) => _change(item, () => repo.markHome(p.id, item.id, value)) : null,
+        onCheck: staff ? (item, value) => _change(item, () => repo.check(p.id, item.id, value)) : null,
+      ),
+    ]);
+  }
+}
+
+/// Feature 4: how the week went (guardian's marks) and the re-test (specialist), in two small blocks.
+class PlanProgressCard extends StatelessWidget {
+  const PlanProgressCard({super.key, required this.progress});
+
+  final PlanProgress progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final t = Theme.of(context);
+    Widget block(String title, IconData icon, List<(String, int)> rows) => Expanded(
+          child: Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Icon(icon, size: 18, color: t.colorScheme.primary),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(title, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
+                ]),
+                const SizedBox(height: 6),
+                for (final r in rows)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(children: [
+                      Expanded(child: Text(r.$1, style: t.textTheme.bodyMedium)),
+                      Text('${r.$2}', style: t.textTheme.titleSmall),
+                    ]),
+                  ),
+              ]),
+            ),
+          ),
+        );
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        block(l.atHomeThisWeek, Icons.home_outlined, [(l.homeDoneLabel, progress.homeDone), (l.homeNotDoneLabel, progress.homeNotDone), (l.homeOpenLabel, progress.homeOpen)]),
+        const SizedBox(width: 12),
+        block(l.retestTitle, Icons.fact_check_outlined, [(l.masteredLabel, progress.mastered), (l.notYetLabel, progress.notYet), (l.toCheckLabel, progress.toCheck)]),
+      ]),
+    );
+  }
+}
+
+/// The plan as a card that can be copied, captured, downloaded, sent and printed.
+/// With [onHome] the guardian marks each activity; with [onCheck] the specialist records the re-test.
+class WeeklyPlanCard extends StatelessWidget {
+  const WeeklyPlanCard({super.key, required this.plan, this.onHome, this.onCheck, this.busy = const {}});
+
+  final WeeklyPlan plan;
+  final void Function(PlanItem item, String? status)? onHome;
+  final void Function(PlanItem item, String? result)? onCheck;
+  final Set<String> busy;
+
+  String _homeText(BuildContext context, PlanItem i) => switch (i.homeStatus) {
+        'done' => context.l.homeDoneLabel,
+        'not_done' => context.l.homeNotDoneLabel,
+        _ => context.l.homeOpenLabel,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +217,11 @@ class WeeklyPlanCard extends StatelessWidget {
         '${l.appName} · ${l.weeklyPlan}',
         plan.childName,
         '${l.weekOf}: $week',
-        for (final d in plan.domains) ...['', d.name(locale), for (final i in d.items) '${i.itemNo}. ${i.textAr}'],
+        for (final d in plan.domains) ...[
+          '',
+          d.name(locale),
+          for (final i in d.items) '${i.itemNo}. ${i.textAr} (${_homeText(context, i)}${i.mastered ? ' · ${l.masteredLabel}' : ''})',
+        ],
         if ((plan.notes ?? '').isNotEmpty) ...['', '${l.planNotes}: ${plan.notes}'],
       ].join('\n'),
       child: SectionCard(
@@ -99,19 +237,97 @@ class WeeklyPlanCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 12, bottom: 4),
               child: Text('${d.name(locale)} (${d.items.length})', style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.primary, fontWeight: FontWeight.w700)),
             ),
-            for (final i in d.items)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  CircleAvatar(radius: 14, backgroundColor: t.colorScheme.primaryContainer, child: Text('${i.itemNo}', style: TextStyle(fontSize: 11, color: t.colorScheme.onPrimaryContainer))),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(i.textAr, style: t.textTheme.bodyLarge)),
-                ]),
-              ),
+            for (final i in d.items) _PlanItemRow(item: i, busy: busy.contains(i.id), onHome: onHome, onCheck: onCheck),
           ],
           if ((plan.notes ?? '').isNotEmpty) ...[const SizedBox(height: 12), ExplainNote(text: plan.notes!, icon: Icons.sticky_note_2_outlined)],
         ],
       ),
+    );
+  }
+}
+
+class _PlanItemRow extends StatelessWidget {
+  const _PlanItemRow({required this.item, required this.busy, this.onHome, this.onCheck});
+
+  final PlanItem item;
+  final bool busy;
+  final void Function(PlanItem item, String? status)? onHome;
+  final void Function(PlanItem item, String? result)? onCheck;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final t = Theme.of(context);
+    final s = t.colorScheme;
+    final highlight = onCheck != null && item.toCheck;
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: highlight ? s.primary : s.outlineVariant, width: highlight ? 2 : 1),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        CircleAvatar(
+          radius: 14,
+          backgroundColor: item.mastered ? s.primary : s.primaryContainer,
+          child: item.mastered
+              ? Icon(Icons.check, size: 16, color: s.onPrimary)
+              : Text('${item.itemNo}', style: TextStyle(fontSize: 11, color: s.onPrimaryContainer)),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(item.textAr, style: t.textTheme.bodyLarge),
+            const SizedBox(height: 6),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              HomeStatusBadge(status: item.homeStatus),
+              if (item.mastered) const MasteredBadge(),
+              if (!item.mastered && item.checkResult == 'not_yet')
+                StatusPill(icon: Icons.replay, label: l.notYetLabel, background: s.tertiaryContainer, foreground: s.onTertiaryContainer),
+              if (highlight) StatusPill(icon: Icons.priority_high, label: l.toCheckLabel, background: s.primaryContainer, foreground: s.onPrimaryContainer),
+            ]),
+            if (busy)
+              const Padding(padding: EdgeInsets.only(top: 10), child: SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2)))
+            else if (onHome != null) ...[
+              const SizedBox(height: 8),
+              _Choice(
+                selected: item.homeStatus,
+                options: [('done', Icons.check, l.homeDoneAction), ('not_done', Icons.close, l.homeNotDoneAction)],
+                onChanged: (v) => onHome!(item, v),
+              ),
+            ] else if (onCheck != null) ...[
+              const SizedBox(height: 8),
+              _Choice(
+                selected: item.checkResult,
+                options: [('mastered', Icons.verified_outlined, l.masteredAction), ('not_yet', Icons.replay, l.notYetAction)],
+                onChanged: (v) => onCheck!(item, v),
+              ),
+            ],
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Two exclusive choices with 48 px targets; tapping the chosen one again clears it.
+class _Choice extends StatelessWidget {
+  const _Choice({required this.selected, required this.options, required this.onChanged});
+
+  final String? selected;
+  final List<(String, IconData, String)> options;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SegmentedButton<String>(
+      segments: [for (final o in options) ButtonSegment<String>(value: o.$1, icon: Icon(o.$2), label: Text(o.$3))],
+      selected: {if (selected != null) selected!},
+      emptySelectionAllowed: true,
+      showSelectedIcon: false,
+      style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(0, 48)), tapTargetSize: MaterialTapTargetSize.padded),
+      onSelectionChanged: (v) => onChanged(v.isEmpty ? null : v.first),
     );
   }
 }
@@ -156,7 +372,7 @@ class WeeklyPlansCardState extends State<WeeklyPlansCard> {
     if (widget.guardianView) {
       return active == null
           ? Card(child: EmptyView(icon: Icons.event_note_outlined, title: context.l.noPlanTitle, message: context.l.noPlanGuardian))
-          : WeeklyPlanCard(plan: active);
+          : WeeklyPlanFollowUp(key: ValueKey(active.id), plan: active);
     }
     return SectionCard(
       title: context.l.weeklyPlans,
@@ -172,9 +388,16 @@ class WeeklyPlansCardState extends State<WeeklyPlansCard> {
             contentPadding: EdgeInsets.zero,
             leading: Icon(p.active ? Icons.event_available_outlined : Icons.history, color: p.active ? Theme.of(context).colorScheme.primary : null),
             title: Text('${context.l.weekOf} ${p.weekStart == null ? '' : formatDate(p.weekStart)}'),
-            subtitle: Text('${p.active ? context.l.planActive : context.l.planArchived} · ${context.l.planItemsCount(p.total)}'),
+            subtitle: Text(
+              '${p.active ? context.l.planActive : context.l.planArchived} · ${context.l.planItemsCount(p.total)}'
+              '${p.progress.toCheck > 0 ? ' · ${context.l.toCheckCount(p.progress.toCheck)}' : ''}'
+              '${p.progress.mastered > 0 ? ' · ${context.l.masteredCount(p.progress.mastered)}' : ''}',
+            ),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WeeklyPlanPage(plan: p))),
+            onTap: () async {
+              await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WeeklyPlanPage(plan: p)));
+              if (mounted) reload();
+            },
           ),
       ],
     );
