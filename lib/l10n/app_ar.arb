@@ -291,7 +291,7 @@
   "importFixRowsFirst": "صلّح أو شيل الـ {count} سطر اللي فيهم أخطاء الأول.",
   "importReplaceTitle": "تستبدل كل الأنشطة؟",
   "importReplaceConfirm": "الأنشطة الحالية هتتبدل بالـ {count} اللي في الملف.",
-  "saveActivities": "حفظ الأنشطة",
+  "saveActivities": "حفظ {count} نشاط",
   "importDone": "اتحفظ: {inserted} اتضاف، {updated} اتحدّث",
   "pdfImportNote": "قراءة الـ PDF تقريبية. راجع كل سطر على الكتاب قبل الحفظ.",
   "issueUnknownDomain": "مجال مش معروف",

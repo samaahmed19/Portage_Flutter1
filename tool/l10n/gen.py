@@ -39,7 +39,30 @@ for dirpath, _, files in os.walk(os.path.join(ROOT, 'lib')):
     for name in files:
         if name.endswith('.dart') and not name.startswith('app_localizations'):
             src = open(os.path.join(dirpath, name), encoding='utf-8').read()
-            used.update(re.findall(r'\bl\.([a-zA-Z_]\w*)', src))
+            rel = os.path.relpath(os.path.join(dirpath, name), ROOT)
+            for m in re.finditer(r'\bl\.([a-zA-Z_]\w*)(\s*\()?', src):
+                key, call = m.group(1), m.group(2) is not None
+                used.add(key)
+                if key not in S:
+                    continue
+                # A key with placeholders is a method (must be called); one without is a getter (must not be).
+                n = len(placeholders(S[key][0]))
+                if call and n == 0:
+                    errors.append(f'{rel}: l.{key} has no placeholders but is called like a function')
+                elif not call and n > 0:
+                    errors.append(f'{rel}: l.{key} needs {n} argument(s)')
+                elif call:
+                    depth, i, args, start = 1, m.end(), 0, m.end()
+                    while i < len(src) and depth:
+                        c = src[i]
+                        if c in '([{': depth += 1
+                        elif c in ')]}': depth -= 1
+                        elif c == ',' and depth == 1: args += 1
+                        i += 1
+                    inner = src[start:i - 1].strip().rstrip(',').strip()
+                    got = 0 if not inner else args + 1 - (1 if src[start:i - 1].strip().endswith(',') else 0)
+                    if got != n:
+                        errors.append(f'{rel}: l.{key} takes {n} argument(s), got {got}')
 missing = sorted(used - set(S))
 unused = sorted(set(S) - used)
 for k in missing:

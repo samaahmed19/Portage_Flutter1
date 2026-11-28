@@ -458,7 +458,14 @@
       }
     }
   },
-  "saveActivities": "Save activities",
+  "saveActivities": "Save {count} activities",
+  "@saveActivities": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "importDone": "Saved: {inserted} added, {updated} updated",
   "@importDone": {
     "placeholders": {

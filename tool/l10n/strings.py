@@ -217,7 +217,7 @@ S = {
     'importFixRowsFirst': ('Fix or remove the {count} rows with errors first.', 'صلّح أو شيل الـ {count} سطر اللي فيهم أخطاء الأول.'),
     'importReplaceTitle': ('Replace all activities?', 'تستبدل كل الأنشطة؟'),
     'importReplaceConfirm': ('The current activities will be replaced by the {count} in the file.', 'الأنشطة الحالية هتتبدل بالـ {count} اللي في الملف.'),
-    'saveActivities': ('Save activities', 'حفظ الأنشطة'),
+    'saveActivities': ('Save {count} activities', 'حفظ {count} نشاط'),
     'importDone': ('Saved: {inserted} added, {updated} updated', 'اتحفظ: {inserted} اتضاف، {updated} اتحدّث'),
     'pdfImportNote': ('Reading a PDF is a best guess. Check every row against the book before saving.', 'قراءة الـ PDF تقريبية. راجع كل سطر على الكتاب قبل الحفظ.'),
     'issueUnknownDomain': ('Unknown domain', 'مجال مش معروف'), 'issueMissingText': ('The activity text is empty', 'نص النشاط فاضي'),
