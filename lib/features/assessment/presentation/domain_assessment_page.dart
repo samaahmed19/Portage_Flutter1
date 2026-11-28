@@ -272,8 +272,8 @@ class _ResultButton extends StatelessWidget {
           onTap: enabled && !selected ? onTap : null,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
-            width: 44,
-            height: 44,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: selected ? color : Colors.transparent,
