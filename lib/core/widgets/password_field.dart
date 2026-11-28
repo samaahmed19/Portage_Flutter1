@@ -69,6 +69,7 @@ class _PasswordFieldState extends State<PasswordField> {
     );
     if (!widget.showMascot) return field;
     final inScope = PasswordMascotScope.maybeOf(context) != null;
-    return PasswordMascotField(obscure: _obscure, size: inScope ? 76 : 64, child: field);
+    // As in CS Gawda's AppPasswordField: the bear listens to the field's own FocusNode (no extra Focus wrapper).
+    return PasswordMascotField(obscure: _obscure, focusNode: _focus, size: inScope ? 76 : 64, child: field);
   }
 }
