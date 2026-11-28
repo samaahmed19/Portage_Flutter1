@@ -7,6 +7,7 @@ import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/states.dart';
 import '../../catalog/presentation/catalog_labels.dart';
 import '../data/assessment_repository.dart';
+import 'errors_report_page.dart';
 
 /// The assessment table of ONE domain: activities in order (from two months up to the child's age),
 /// "can do" / "cannot do" for each. The next activity is highlighted; earlier answers can be
@@ -71,35 +72,79 @@ class _DomainAssessmentPageState extends State<DomainAssessmentPage> {
     setState(() => _savingId = null);
     await res.fold((f) async => showMessage(context, errorText(l, f)), (out) async {
       _domain = out.domain;
-      if (out.justStopped) {
-        // The rule: stop the domain at once and leave its page.
-        await showDialog<void>(
-          context: context,
-          barrierDismissible: false,
-          builder: (ctx) => AlertDialog(
-            icon: const Icon(Icons.pan_tool_outlined),
-            title: Text(l.domainStoppedTitle),
-            content: Text(l.domainStoppedBody(out.domain.stopAfter, out.domain.failed)),
-            actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(l.backToDomains))],
-          ),
-        );
-        if (mounted) Navigator.of(context).pop();
-        return;
-      }
-      if (out.justCompleted) {
-        await showDialog<void>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            icon: const Icon(Icons.check_circle_outline),
-            title: Text(l.domainCompletedTitle),
-            content: Text(l.domainCompletedBody(out.domain.passed, out.domain.failed)),
-            actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(l.backToDomains))],
-          ),
-        );
-        if (mounted) Navigator.of(context).pop();
+      if (out.justStopped || out.justCompleted) {
+        await _domainDone(out);
         return;
       }
       await _load(scrollToNext: true);
+    });
+  }
+
+  /// Feature 3 flow: a stopped (or completed) domain moves straight to the next domain; after the last one,
+  /// the assessment is finished and the errors report opens.
+  Future<void> _domainDone(AnswerOutcome out) async {
+    final l = context.l;
+    final fresh = await _repo.get(widget.assessment.id);
+    if (!mounted) return;
+    final a = fresh.fold((_) => null, (v) => v);
+    final order = (a ?? widget.assessment).domains.where((d) => d.totalItems > 0).toList();
+    final here = order.indexWhere((d) => d.domainId == _domain.domainId);
+    bool open(DomainProgress d) => d.status == 'pending' || d.status == 'in_progress';
+    final next = [...order.skip(here + 1), ...order.take(here < 0 ? 0 : here)].where(open).firstOrNull;
+    final stopped = out.justStopped;
+    final title = stopped ? l.domainStoppedTitle : l.domainCompletedTitle;
+    final body = stopped ? l.domainStoppedBody(out.domain.stopAfter, out.domain.failed) : l.domainCompletedBody(out.domain.passed, out.domain.failed);
+    final locale = Localizations.localeOf(context).languageCode;
+
+    if (a != null && next != null) {
+      final go = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => AlertDialog(
+          icon: Icon(stopped ? Icons.pan_tool_outlined : Icons.check_circle_outline),
+          title: Text(title),
+          content: Text('$body\n\n${l.nextDomainIs(next.name(locale))}'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.backToDomains)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.goToNextDomain)),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      if (go == true) {
+        await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => DomainAssessmentPage(assessment: a, domain: next)));
+      } else {
+        Navigator.of(context).pop();
+      }
+      return;
+    }
+
+    // Every domain is done: finish and open the errors report.
+    final finish = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.task_alt),
+        title: Text(l.allDomainsDoneTitle),
+        content: Text('$body\n\n${l.allDomainsDoneBody}'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.backToDomains)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.finishAndOpenReport)),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (finish != true) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final done = await _repo.finish(widget.assessment.id);
+    if (!mounted) return;
+    done.fold((f) {
+      showMessage(context, errorText(l, f));
+      Navigator.of(context).pop();
+    }, (_) {
+      Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => ErrorsReportPage(assessmentId: widget.assessment.id)));
     });
   }
 

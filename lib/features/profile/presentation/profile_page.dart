@@ -15,6 +15,7 @@ import 'change_password_dialog.dart';
 import 'devices_page.dart';
 import 'edit_profile_page.dart';
 import 'profile_view.dart';
+import '../../about/dev_team_page.dart';
 
 /// "My profile" for every account type.
 class ProfilePage extends StatefulWidget {
@@ -96,6 +97,8 @@ class _ProfilePageState extends State<ProfilePage> {
                         icon: const Icon(Icons.logout),
                         label: Text(l.signOut),
                       ),
+                      const SizedBox(height: 16),
+                      const Center(child: PoweredBy()),
                     ]),
                   ),
                 ),

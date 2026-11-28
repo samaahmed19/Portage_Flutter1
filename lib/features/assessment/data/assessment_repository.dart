@@ -175,7 +175,9 @@ class ErrorsGroup {
   final String domainId;
   final String nameAr;
   final String nameEn;
-  final List<({int itemNo, String text, String? ageLabel})> items;
+  final List<({String id, int itemNo, String text, String? ageLabel})> items;
+
+  String name(String locale) => locale == 'ar' || nameEn.isEmpty ? nameAr : nameEn;
 }
 
 class AssessmentRepository {
@@ -216,7 +218,7 @@ class AssessmentRepository {
         final m = d as Map<String, dynamic>;
         return listOf(m['domains']).map((g) {
           final items = listOf(g['items'])
-              .map((i) => (itemNo: intOf(i['itemNo']), text: str(i['textAr']), ageLabel: strOrNull(i['ageLabel'])))
+              .map((i) => (id: str(i['id']), itemNo: intOf(i['itemNo']), text: str(i['textAr']), ageLabel: strOrNull(i['ageLabel'])))
               .toList();
           return ErrorsGroup(str(g['domainId']), str(g['nameAr']), str(g['nameEn']), items);
         }).toList();

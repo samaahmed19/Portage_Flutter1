@@ -14,6 +14,13 @@ from strings import S, PLACEHOLDERS  # noqa: E402
 RESERVED = {'localeName', 'delegate', 'localizationsDelegates', 'supportedLocales', 'of', 'code', 'hashCode', 'runtimeType', 'toString'}
 errors = []
 
+# Duplicate keys in strings.py silently overwrite each other in a Python dict: refuse them.
+import collections as _c
+_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'strings.py'), encoding='utf-8').read()
+for _k, _n in _c.Counter(re.findall(r"^\s*'([A-Za-z0-9_]+)':\s*\(", _src, re.M)).items():
+    if _n > 1:
+        errors.append(f'duplicate key in strings.py: {_k} ({_n} times)')
+
 def placeholders(text):
     return re.findall(r'\{(\w+)\}', text)
 

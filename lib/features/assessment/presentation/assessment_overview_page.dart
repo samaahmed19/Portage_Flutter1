@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../core/session/session_cubit.dart';
-import '../../../core/share/share_actions.dart';
 import '../../../core/state/load_cubit.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/utils/l10n_ext.dart';
@@ -13,6 +12,7 @@ import '../../../core/widgets/info_rows.dart';
 import '../../../core/widgets/states.dart';
 import '../data/assessment_repository.dart';
 import 'domain_assessment_page.dart';
+import 'errors_report_page.dart';
 
 /// One assessment: the five domains with their progress. Each domain is assessed on its own and
 /// stops after 10 failures in a row. When every domain is done, the specialist finishes the
@@ -51,7 +51,14 @@ class _AssessmentOverviewPageState extends State<AssessmentOverviewPage> {
     res.fold((f) => showMessage(context, errorText(l, f)), (a) {
       _cubit.set(a);
       celebrate(context, key: 'assessment-${a.id}');
+      // Feature 3: finishing goes straight to the errors report.
+      _openReport();
     });
+  }
+
+  Future<void> _openReport() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ErrorsReportPage(assessmentId: widget.assessmentId)));
+    _cubit.reload(quiet: true);
   }
 
   Future<void> _cancel() async {
@@ -103,7 +110,16 @@ class _AssessmentOverviewPageState extends State<AssessmentOverviewPage> {
                         const SizedBox(height: 8),
                         TextButton.icon(onPressed: _cancel, icon: const Icon(Icons.delete_outline), label: Text(l.cancelAssessment)),
                       ],
-                      if (!a.open) _ErrorsSummary(a: a),
+                      if (a.status == 'completed')
+                        SectionCard(
+                          title: l.errorsReport,
+                          icon: Icons.assignment_late_outlined,
+                          children: [
+                            Text(l.errorsReportIntro(a.failed)),
+                            const SizedBox(height: 12),
+                            FilledButton.icon(onPressed: _openReport, icon: const Icon(Icons.fact_check_outlined), label: Text(l.openErrorsReport)),
+                          ],
+                        ),
                     ]),
                   ),
                 ),
@@ -202,73 +218,6 @@ class _DomainCard extends StatelessWidget {
           ]),
         ),
       ),
-    );
-  }
-}
-
-/// After finishing: the activities the child could not do, ready to share or print.
-/// (The full errors report and the home plan are FEATURE 3.)
-class _ErrorsSummary extends StatefulWidget {
-  const _ErrorsSummary({required this.a});
-
-  final Assessment a;
-
-  @override
-  State<_ErrorsSummary> createState() => _ErrorsSummaryState();
-}
-
-class _ErrorsSummaryState extends State<_ErrorsSummary> {
-  late final LoadCubit<List<ErrorsGroup>> _cubit = LoadCubit(() => sl<AssessmentRepository>().errors(widget.a.id));
-
-  @override
-  void dispose() {
-    _cubit.close();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l;
-    final locale = Localizations.localeOf(context).languageCode;
-    return BlocBuilder<LoadCubit<List<ErrorsGroup>>, LoadState<List<ErrorsGroup>>>(
-      bloc: _cubit,
-      builder: (context, state) => switch (state) {
-        Loading() => const LoadingView(),
-        LoadFailed(:final failure) => ErrorView(failure: failure, onRetry: _cubit.reload),
-        Loaded(:final data) => ShareableCard(
-            fileName: 'assessment-errors-${widget.a.id.substring(0, 8)}',
-            shareText: [
-              '${l.appName} · ${l.couldNotDo}',
-              widget.a.childName,
-              for (final g in data) ...['', g.nameAr, for (final i in g.items) '${i.itemNo}. ${i.text}'],
-            ].join('\n'),
-            child: SectionCard(
-              title: l.couldNotDo,
-              icon: Icons.assignment_late_outlined,
-              children: [
-                if (data.isEmpty) Text(l.noErrors),
-                for (final g in data) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8, bottom: 4),
-                    child: Text('${locale == 'ar' ? g.nameAr : g.nameEn} (${g.items.length})',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.primary)),
-                  ),
-                  for (final i in g.items)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        SizedBox(width: 36, child: Text('${i.itemNo}.', textAlign: TextAlign.end)),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(i.text)),
-                      ]),
-                    ),
-                ],
-                const SizedBox(height: 8),
-                ExplainNote(text: l.errorsReportComing),
-              ],
-            ),
-          ),
-      },
     );
   }
 }

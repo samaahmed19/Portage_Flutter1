@@ -12,6 +12,7 @@ import '../../../core/widgets/password_field.dart';
 import '../../../core/widgets/password_mascot.dart';
 import '../../../core/widgets/preferences_buttons.dart';
 import '../../../core/widgets/states.dart';
+import '../../about/dev_team_page.dart';
 
 /// One sign-in box for everybody: username, or a phone/email enabled on the account.
 class LoginPage extends StatefulWidget {
@@ -158,6 +159,8 @@ class _LoginPageState extends State<LoginPage> {
                     Text(l.exploreAsGuestHelp, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
                     const SizedBox(height: 16),
                     Text(l.forgotPasswordHint, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+                    const SizedBox(height: 12),
+                    const Center(child: PoweredBy()),
                   ]),
                   ),
                 ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
 
+import '../../features/about/dev_team_page.dart';
 import '../../features/catalog/presentation/catalog_page.dart';
 import '../../features/children/presentation/children_page.dart';
 import '../../features/home/child_home_page.dart';
@@ -122,6 +123,7 @@ class _AppShellState extends State<AppShell> {
             selectedIndex: index,
             onDestinationSelected: select,
             labelType: NavigationRailLabelType.all,
+            trailing: const Padding(padding: EdgeInsets.only(top: 16), child: PoweredBy(compact: true)),
             destinations: [for (final d in dests) NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label))],
           ),
           const VerticalDivider(width: 1),

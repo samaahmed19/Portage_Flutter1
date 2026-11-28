@@ -357,8 +357,6 @@
     }
   },
   "followedBy": "Followed by",
-  "activitiesComingTitle": "Home activities will appear here",
-  "activitiesComingBody": "After the assessment, the specialist sends activities to do with the child at home.",
   "exploreAsGuest": "Explore as a guest",
   "exploreAsGuestHelp": "See the app with sample data before you register. Nothing can be changed.",
   "guestBanner": "You are exploring with sample data. Everything is read-only.",
@@ -608,9 +606,7 @@
   "finishAssessmentConfirm": "After finishing, the answers are locked.",
   "cancelAssessment": "Cancel the assessment",
   "cancelAssessmentConfirm": "Cancel this assessment? Its answers will not be used.",
-  "couldNotDo": "Activities the child could not do",
   "noErrors": "None: the child did every activity.",
-  "errorsReportComing": "The full errors report and the home plan come in the next phase.",
   "errCatalogEmpty": "The activities list is empty.",
   "errAssessmentInProgress": "This child already has an assessment in progress.",
   "errAssessmentLocked": "This assessment is finished and locked.",
@@ -618,5 +614,123 @@
   "errDomainStopped": "This domain has stopped.",
   "errAssessmentNotReady": "Some domains are not done yet.",
   "errImportParse": "The file could not be read. Use the template.",
-  "errPdfNotAvailable": "PDF reading is not installed on the server yet. Use Excel or CSV."
+  "errPdfNotAvailable": "PDF reading is not installed on the server yet. Use Excel or CSV.",
+  "errorsReport": "Errors report",
+  "errorsReportOf": "Errors report: {name}",
+  "@errorsReportOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorsReportIntro": "{count} activities the child could not do. Open the report to choose this week's home plan.",
+  "@errorsReportIntro": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openErrorsReport": "Open the errors report",
+  "errorsReportHint": "Open each domain from the steps above and tick the activities the child will practise at home this week. Usually two activities from one domain and one from another, but you decide.",
+  "finishBeforePlan": "Finish the assessment to send activities to the weekly plan.",
+  "errorsCount": "{count} errors",
+  "@errorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noErrorsShort": "No errors",
+  "noErrorsTitle": "No errors in this assessment",
+  "domainNoErrors": "The child did every activity of this domain.",
+  "chosenCount": "{count} chosen",
+  "@chosenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectDomain": "Choose all",
+  "clearDomain": "Clear",
+  "nothingSelected": "Nothing chosen yet",
+  "selectedSummary": "{count} activities from {domains} domains",
+  "@selectedSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "domains": {
+        "type": "int"
+      }
+    }
+  },
+  "nextDomain": "Next domain",
+  "sendToPlan": "Send to the weekly plan",
+  "sendToPlanTitle": "Send to the weekly plan?",
+  "sendToPlanBody": "{count} activities from {domains} domains become this week's home plan. The previous plan is kept in the history.",
+  "@sendToPlanBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "domains": {
+        "type": "int"
+      }
+    }
+  },
+  "planTooMany": "At most {max} activities in one week.",
+  "@planTooMany": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "planNotes": "Notes for the family",
+  "planNotesHint": "For example: twice a day, ten minutes each",
+  "planSent": "Sent to the weekly plan",
+  "weeklyPlan": "Weekly plan",
+  "weeklyPlans": "Weekly plans",
+  "weekOf": "Week of",
+  "preparedBy": "Prepared by",
+  "planActivities": "Activities",
+  "planActive": "This week",
+  "planArchived": "Previous",
+  "planItemsCount": "{count} activities",
+  "@planItemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noPlanTitle": "No plan yet",
+  "noPlanGuardian": "After the assessment, the specialist sends the activities to practise at home.",
+  "noPlanStaff": "No weekly plan yet. Make one from the errors report of a finished assessment.",
+  "thisWeekAtHome": "This week at home",
+  "nextDomainIs": "Next: {name}",
+  "@nextDomainIs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goToNextDomain": "Go to the next domain",
+  "allDomainsDoneTitle": "Every domain is done",
+  "allDomainsDoneBody": "Finish the assessment now and open the errors report to choose the weekly plan.",
+  "finishAndOpenReport": "Finish and open the report",
+  "errPlanItemsInvalid": "Choose activities the child could not do in this assessment (1 to 20).",
+  "poweredBy": "Powered by",
+  "devTeam": "Development team",
+  "devTeamIntro": "Graduation project 2026 / 2027",
+  "supervision": "Supervision",
+  "supervisor": "Supervisor",
+  "coSupervisor": "Co-supervisor",
+  "teamMembers": "Team",
+  "universityLine": "October 6 University · Faculty of Information Systems and Computer Science"
 }
