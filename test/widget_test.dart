@@ -10,8 +10,13 @@ void main() {
     ));
     EditableText field() => tester.widget<EditableText>(find.byType(EditableText));
     expect(field().obscureText, isTrue);
-    await tester.tap(find.byIcon(Icons.visibility_outlined));
-    await tester.pump();
+    // The eye shows "Show" while hidden; pressing it reveals the text and keeps the cursor in the field.
+    await tester.tap(find.byTooltip('Show'));
+    await tester.pumpAndSettle();
     expect(field().obscureText, isFalse);
+    expect(field().focusNode.hasFocus, isTrue);
+    await tester.tap(find.byTooltip('Hide'));
+    await tester.pumpAndSettle();
+    expect(field().obscureText, isTrue);
   });
 }

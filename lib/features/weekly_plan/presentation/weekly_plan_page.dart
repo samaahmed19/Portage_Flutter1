@@ -127,7 +127,8 @@ class _WeeklyPlanFollowUpState extends State<WeeklyPlanFollowUp> {
   /// or an encouraging wave after "not done" / "not yet").
   void _cheer(WeeklyPlan before, WeeklyPlan after, String itemId) {
     final l = context.l;
-    PlanItem? find(WeeklyPlan p) => p.items.where((i) => i.id == itemId).firstOrNull;
+    List<PlanItem> items(WeeklyPlan p) => [for (final d in p.domains) ...d.items];
+    PlanItem? find(WeeklyPlan p) => items(p).where((i) => i.id == itemId).firstOrNull;
     final a = find(before), b = find(after);
     if (b == null) return;
     if (b.mastered && !(a?.mastered ?? false)) {
@@ -135,7 +136,8 @@ class _WeeklyPlanFollowUpState extends State<WeeklyPlanFollowUp> {
     } else if (b.checkResult == 'not_yet' && a?.checkResult != 'not_yet') {
       Joy.show(context, JoyKind.encourage, message: l.joyNotYet);
     } else if (b.homeStatus == 'done' && a?.homeStatus != 'done') {
-      final allDone = after.items.isNotEmpty && after.items.every((i) => i.homeStatus == 'done' || i.mastered);
+      final all = items(after);
+      final allDone = all.isNotEmpty && all.every((i) => i.homeStatus == 'done' || i.mastered);
       if (allDone) {
         Joy.show(context, JoyKind.big, message: l.joyPlanAllDone, key: 'plan-done-${after.id}');
       } else {

@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -27,7 +25,7 @@ class DevTeamAdminPage extends StatefulWidget {
 }
 
 class _DevTeamAdminPageState extends State<DevTeamAdminPage> {
-  late List<DevMember> _items = List.of(widget.members);
+  late final List<DevMember> _items = List.of(widget.members);
   final _newPhotos = <String, (Uint8List, String)>{};
   final _dropPhotos = <String>{};
   bool _dirty = false, _saving = false;
