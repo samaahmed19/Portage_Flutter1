@@ -19,6 +19,19 @@ class AppColors {
   static Color get mutedLight => const Color(0xFF6B7170);
   static Color get mutedDark => const Color(0xFFA9B1B0);
 
+  static Color get sage => const Color(0xFF8FB9A8);
+  static Color get sand => const Color(0xFFF2C894);
+  static Color get sea => const Color(0xFF5FA8A3);
+
   /// Celebration confetti, in brand colours.
-  static List<Color> get confetti => [primary, accent, const Color(0xFF8FB9A8), const Color(0xFFF2C894), const Color(0xFF5FA8A3)];
+  static List<Color> get confetti => [primary, accent, sage, sand, sea];
+
+  /// Development team card colours, by the name stored on the server (never a raw value).
+  static Color team(String name) => switch (name) {
+        'sea' => sea,
+        'sun' => accent,
+        'sage' => sage,
+        'sand' => warning,
+        _ => primary,
+      };
 }

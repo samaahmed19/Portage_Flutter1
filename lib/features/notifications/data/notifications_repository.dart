@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/errors/failure.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/sound/sound_fx.dart';
 import '../../../core/utils/json.dart';
 
 /// One in-app notification. The words are made here from [kind] + [data], in the reader's language.
@@ -86,11 +87,20 @@ class NotificationsRepository {
     if (_users > 0) return;
     _timer?.cancel();
     _timer = null;
+    _checked = false;
     unread.value = 0;
   }
 
   Future<void> refresh() async {
     final res = await _api.get('/notifications?unread=true');
-    res.fold((_) {}, (d) => unread.value = intOf((d as Map<String, dynamic>)['unread']));
+    res.fold((_) {}, (d) {
+      final n = intOf((d as Map<String, dynamic>)['unread']);
+      // Phase 7: a soft tone when new notifications arrived since the last check (not on the first check).
+      if (_checked && n > unread.value) SoundFx.play(Fx.notify);
+      _checked = true;
+      unread.value = n;
+    });
   }
+
+  bool _checked = false;
 }

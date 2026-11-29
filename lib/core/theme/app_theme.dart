@@ -39,6 +39,13 @@ class AppTheme {
         fillColor: dark ? AppColors.cardDark : AppColors.cardLight,
         border: OutlineInputBorder(borderRadius: radius),
         enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: scheme.outlineVariant)),
+        // The field being typed in is unmistakable: a 2px primary ring (and the error colour when invalid).
+        focusedBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: scheme.primary, width: 2)),
+        errorBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: scheme.error)),
+        focusedErrorBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: scheme.error, width: 2)),
+        floatingLabelStyle: WidgetStateTextStyle.resolveWith(
+          (s) => TextStyle(color: s.contains(WidgetState.error) ? scheme.error : s.contains(WidgetState.focused) ? scheme.primary : scheme.onSurfaceVariant),
+        ),
         contentPadding: const EdgeInsetsDirectional.symmetric(horizontal: 16, vertical: 14),
       ),
       filledButtonTheme: FilledButtonThemeData(

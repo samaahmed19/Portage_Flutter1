@@ -2,17 +2,22 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../sound/sound_fx.dart';
 import '../theme/app_colors.dart';
+import 'joy.dart';
 
 final _recent = <String, DateTime>{};
 
 /// A short burst of brand-coloured confetti over the app. Pure Flutter (no package), ignores touches,
 /// never repeats the same [key] within 30 seconds, and is skipped when the device asks for reduced motion.
+/// Phase 7: plays the celebration sound too, and draws nothing when celebrations are off in the profile.
 void celebrate(BuildContext context, {String key = 'default'}) {
-  if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
   final last = _recent[key];
   if (last != null && DateTime.now().difference(last) < const Duration(seconds: 30)) return;
   _recent[key] = DateTime.now();
+  SoundFx.play(Fx.celebrate);
+  if (!Joy.on.value) return;
+  if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
   late OverlayEntry entry;

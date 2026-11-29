@@ -42,6 +42,13 @@ class _PasswordFieldState extends State<PasswordField> {
   final _focus = FocusNode();
   bool _obscure = true;
 
+  /// Show / hide, then keep (or put) the cursor in the field so the bear follows at once:
+  /// hidden + typing = paws over the eyes, shown + typing = one eye peeking.
+  void _toggle() {
+    setState(() => _obscure = !_obscure);
+    if (!_focus.hasFocus) _focus.requestFocus();
+  }
+
   @override
   void dispose() {
     _focus.dispose();
@@ -61,10 +68,14 @@ class _PasswordFieldState extends State<PasswordField> {
       textInputAction: widget.textInputAction,
       autofillHints: widget.autofillHints,
       prefixIcon: Icons.lock_outline,
-      suffix: IconButton(
-        tooltip: _obscure ? widget.showLabel : widget.hideLabel,
-        icon: Icon(_obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-        onPressed: () => setState(() => _obscure = !_obscure),
+      // ExcludeFocus: clicking the eye must not take the focus away from the field (it used to: the keyboard
+      // closed on phones, the cursor vanished on web, and the bear saw "not typing" instead of peeking).
+      suffix: ExcludeFocus(
+        child: IconButton(
+          tooltip: _obscure ? widget.showLabel : widget.hideLabel,
+          icon: Icon(_obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+          onPressed: _toggle,
+        ),
       ),
     );
     if (!widget.showMascot) return field;

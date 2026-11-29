@@ -127,7 +127,7 @@ class _PasswordMascotFieldState extends State<PasswordMascotField> {
     final f = widget.focusNode?.hasFocus ?? false;
     if (f == _focused) return;
     _focused = f;
-    WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _report(); });
+    _reportLater();
   }
 
   @override
@@ -137,10 +137,18 @@ class _PasswordMascotFieldState extends State<PasswordMascotField> {
       old.focusNode?.removeListener(_onNode);
       widget.focusNode?.addListener(_onNode);
     }
-    if (old.obscure != widget.obscure) _report();
+    // Portage fix: this runs during build, and reporting rebuilds the bear (an ancestor) -- not allowed mid-build,
+    // so the bear missed show/hide. Report after the frame, like the focus changes.
+    if (old.obscure != widget.obscure) _reportLater();
   }
 
-  void _report() => _ctrl?.report(_key, focused: _focused, obscure: widget.obscure);
+  void _reportLater() => WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _report(); });
+
+  void _report() {
+    // Read the focus straight from the node too: a missed listener call can no longer leave the bear stale.
+    if (widget.focusNode != null) _focused = widget.focusNode!.hasFocus;
+    _ctrl?.report(_key, focused: _focused, obscure: widget.obscure);
+  }
 
   @override
   void dispose() {

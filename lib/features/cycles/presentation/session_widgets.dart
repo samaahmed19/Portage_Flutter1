@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import '../../../core/di/locator.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../core/utils/l10n_ext.dart';
+import '../../../core/widgets/joy.dart';
 import '../../../core/widgets/states.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../weekly_plan/presentation/plan_badges.dart';
@@ -57,6 +58,13 @@ class SessionStatusPill extends StatelessWidget {
 
 /// One session as a card row: time, child (optional), session n of 8, status; tap to record / move / annotate.
 /// With [editable], a session that is due to be recorded shows quick "done" / "missed" buttons.
+/// Phase 7: a session just recorded as done gets a clap from the bear (and its sound).
+void cheerSession(BuildContext context, TherapySession before, TherapySession after) {
+  if (after.status == 'done' && before.status != 'done') {
+    Joy.show(context, JoyKind.small, message: context.l.joySessionDone, key: 'session-${after.id}');
+  }
+}
+
 class SessionTile extends StatefulWidget {
   const SessionTile({super.key, required this.session, this.showChild = true, this.showDay = false, this.editable = false, this.onChanged, this.onOpenChild});
 
@@ -80,11 +88,15 @@ class _SessionTileState extends State<SessionTile> {
     final res = await sl<CyclesRepository>().updateSession(widget.session.id, status: status);
     if (!mounted) return;
     setState(() => _busy = false);
-    res.fold((f) => showMessage(context, errorText(l, f)), (s) => widget.onChanged?.call(s));
+    res.fold((f) => showMessage(context, errorText(l, f)), (s) {
+      cheerSession(context, widget.session, s);
+      widget.onChanged?.call(s);
+    });
   }
 
   Future<void> _open() async {
     final updated = await showSessionSheet(context, widget.session);
+    if (updated != null && mounted) cheerSession(context, widget.session, updated);
     if (updated != null) widget.onChanged?.call(updated);
   }
 

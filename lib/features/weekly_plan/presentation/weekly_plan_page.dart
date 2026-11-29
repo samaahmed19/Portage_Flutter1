@@ -11,6 +11,7 @@ import '../../../core/state/load_cubit.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/celebration.dart';
+import '../../../core/widgets/joy.dart';
 import '../../../core/widgets/info_rows.dart';
 import '../../../core/widgets/states.dart';
 import '../data/weekly_plan_repository.dart';
@@ -114,10 +115,35 @@ class _WeeklyPlanFollowUpState extends State<WeeklyPlanFollowUp> {
     res.fold(
       (f) => setState(() => _error = errorText(l, f)),
       (p) {
+        final before = _plan;
         setState(() => _plan = p);
         widget.onChanged?.call(p);
+        _cheer(before, p, item.id);
       },
     );
+  }
+
+  /// Phase 7: the bear reacts to what just changed (a skill mastered, the whole week done, one activity done,
+  /// or an encouraging wave after "not done" / "not yet").
+  void _cheer(WeeklyPlan before, WeeklyPlan after, String itemId) {
+    final l = context.l;
+    PlanItem? find(WeeklyPlan p) => p.items.where((i) => i.id == itemId).firstOrNull;
+    final a = find(before), b = find(after);
+    if (b == null) return;
+    if (b.mastered && !(a?.mastered ?? false)) {
+      Joy.show(context, JoyKind.big, message: l.joyMastered, key: 'mastered-$itemId');
+    } else if (b.checkResult == 'not_yet' && a?.checkResult != 'not_yet') {
+      Joy.show(context, JoyKind.encourage, message: l.joyNotYet);
+    } else if (b.homeStatus == 'done' && a?.homeStatus != 'done') {
+      final allDone = after.items.isNotEmpty && after.items.every((i) => i.homeStatus == 'done' || i.mastered);
+      if (allDone) {
+        Joy.show(context, JoyKind.big, message: l.joyPlanAllDone, key: 'plan-done-${after.id}');
+      } else {
+        Joy.show(context, JoyKind.small, message: l.joyItemDone);
+      }
+    } else if (b.homeStatus == 'not_done' && a?.homeStatus != 'not_done') {
+      Joy.show(context, JoyKind.encourage, message: l.joyNotDone);
+    }
   }
 
   @override

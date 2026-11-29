@@ -17,6 +17,7 @@ import 'change_password_dialog.dart';
 import 'devices_page.dart';
 import 'edit_profile_page.dart';
 import 'profile_view.dart';
+import 'sounds_section.dart';
 import '../../about/dev_team_page.dart';
 
 /// "My profile" for every account type.
@@ -93,6 +94,8 @@ class _ProfilePageState extends State<ProfilePage> {
                         Row(children: [Expanded(child: Text(l.theme)), const ThemeButton()]),
                         const SectionHintsSwitch(),
                       ]),
+                      const SizedBox(height: 12),
+                      const SoundsSection(),
                       const SizedBox(height: 12),
                       OutlinedButton.icon(
                         onPressed: () async {

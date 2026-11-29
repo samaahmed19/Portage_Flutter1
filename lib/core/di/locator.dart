@@ -11,6 +11,7 @@ import '../../features/weekly_plan/data/weekly_plan_repository.dart';
 import '../../features/catalog/data/catalog_repository.dart';
 import '../../features/children/data/children_repository.dart';
 import '../../features/cycles/data/cycles_repository.dart';
+import '../../features/about/data/dev_team_repository.dart';
 import '../../features/activity_log/activity_log_repository.dart';
 import '../../features/notifications/data/notifications_repository.dart';
 import '../../features/platform/data/platform_repository.dart';
@@ -44,5 +45,6 @@ Future<void> setupLocator() async {
     ..registerLazySingleton(() => WeeklyPlanRepository(api))
     ..registerLazySingleton(() => CyclesRepository(api))
     ..registerLazySingleton(() => NotificationsRepository(api))
-    ..registerLazySingleton(() => ActivityLogRepository(api));
+    ..registerLazySingleton(() => ActivityLogRepository(api))
+    ..registerLazySingleton(() => DevTeamRepository(api));
 }
