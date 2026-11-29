@@ -5,7 +5,6 @@ import '../../../core/errors/error_text.dart';
 import '../../../core/errors/failure.dart';
 import '../../../core/session/session_cubit.dart';
 import '../../../core/utils/l10n_ext.dart';
-import '../../../core/widgets/info_rows.dart';
 import '../../../core/widgets/states.dart';
 import '../../weekly_plan/data/weekly_plan_repository.dart';
 import '../../weekly_plan/presentation/plan_badges.dart';

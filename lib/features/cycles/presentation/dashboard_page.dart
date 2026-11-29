@@ -313,10 +313,8 @@ class _ArrangeSheetState extends State<_ArrangeSheet> {
               shrinkWrap: true,
               buildDefaultDragHandles: false,
               itemCount: _order.length,
-              onReorder: (from, to) => setState(() {
-                if (to > from) to -= 1;
-                _order.insert(to, _order.removeAt(from));
-              }),
+              // onReorderItem already gives the index after the item is removed (Flutter 3.41+).
+              onReorderItem: (from, to) => setState(() => _order.insert(to, _order.removeAt(from))),
               itemBuilder: (context, i) {
                 final k = _order[i];
                 return ListTile(
