@@ -11,7 +11,7 @@ import 'data/dev_team_repository.dart';
 import 'presentation/dev_flip_card.dart';
 import 'presentation/dev_team_admin_page.dart';
 
-/// The people behind Smart Portage, as flip cards (CS Gawda's developers page). Loaded from the server
+/// The people behind Trisomy, as flip cards (CS Gawda's developers page). Loaded from the server
 /// (public), editable by the platform owner from "Manage team".
 class DevTeamPage extends StatefulWidget {
   const DevTeamPage({super.key});

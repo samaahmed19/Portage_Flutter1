@@ -9,6 +9,7 @@ import '../../../core/widgets/credentials_card.dart';
 import '../../../core/widgets/form_stepper.dart';
 import '../../../core/widgets/password_field.dart';
 import '../../../core/widgets/states.dart';
+import '../../../core/utils/username_input.dart';
 import '../data/platform_repository.dart';
 
 /// New center: center details → main admin. The hidden backup admin is created automatically
@@ -118,7 +119,7 @@ class _CreateCenterPageState extends State<CreateCenterPage> {
               AppTextField(controller: _adminName, label: l.name, required: true, requiredMark: l.required,
                   validator: (v) => (v ?? '').trim().length < 2 ? l.fieldRequired : null),
               const SizedBox(height: 12),
-              AppTextField(controller: _adminUsername, label: l.username, optionalMark: l.optional, forceLtr: true, helper: l.adminUsernameHelp,
+              AppTextField(controller: _adminUsername, label: l.username, optionalMark: l.optional, forceLtr: true, inputFormatters: const [UsernameInputFormatter()], helper: l.adminUsernameHelp,
                   validator: (v) => (v ?? '').trim().isEmpty || RegExp(r'^[a-z0-9][a-z0-9._-]{2,39}$').hasMatch(v!.trim().toLowerCase()) ? null : l.invalidUsername),
               const SizedBox(height: 12),
               PasswordField(controller: _adminPassword, label: l.password, showLabel: l.showPassword, hideLabel: l.hidePassword,

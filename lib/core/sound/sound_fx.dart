@@ -81,7 +81,7 @@ class SoundFx {
   /// Plays [fx] if sounds are on (and, for [Fx.notify], notification sounds too). [force] = the "Try" button.
   static void play(Fx fx, {bool force = false}) {
     if (!force && (!on.value || volume.value <= 0)) return;
-    if (!force && fx == Fx.notify && !notifySound.value) return;
+    // Phase 8: one Sounds switch covers notifications too (the separate switch left the profile).
     // Two sounds in the same instant (a list refresh firing twice) would just be noise.
     final now = DateTime.now();
     if (!force && now.difference(_last) < const Duration(milliseconds: 250)) return;

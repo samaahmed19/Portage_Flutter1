@@ -32,6 +32,7 @@ class CredentialsCard extends StatelessWidget {
     return ShareableCard(
       shareText: text,
       fileName: 'account-$username',
+      actions: const {ShareAction.copy, ShareAction.download},
       child: Card(
         child: Padding(
           padding: const EdgeInsets.all(20),

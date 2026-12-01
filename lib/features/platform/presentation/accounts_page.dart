@@ -10,16 +10,15 @@ import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/credentials_card.dart';
 import '../../../core/widgets/states.dart';
-import '../../children/presentation/create_child_page.dart';
 import '../../profile/presentation/profile_view.dart';
-import '../../staff/data/staff_repository.dart';
 import '../../staff/presentation/create_staff_page.dart';
 import '../data/platform_repository.dart';
 
-enum _AccAct { reset, toggle, move }
+enum _AccAct { reset, toggle }
 
-/// Every account on the platform (hidden ones included): search, reset password, enable/disable,
-/// move to another center, and add any account to any center.
+/// Every account on the platform (hidden ones included): search, reset password, enable/disable, and add a
+/// specialist to an active center. Phase 8: accounts no longer move between centers, and the owner does not
+/// create or open children (their records belong to the center).
 class AccountsPage extends StatefulWidget {
   const AccountsPage({super.key});
 
@@ -45,26 +44,37 @@ class _AccountsPageState extends State<AccountsPage> {
     final l = context.l;
     final res = await sl<PlatformRepository>().centers();
     if (!mounted) return null;
+    // Only active centers take new accounts; a suspended center is listed on the Centers page.
     final centers = res.fold((f) {
       showMessage(context, errorText(l, f));
       return <CenterInfo>[];
-    }, (c) => c);
-    if (centers.isEmpty) return null;
+    }, (c) => c.where((x) => x.status == 'active').toList());
+    if (!mounted) return null;
+    if (centers.isEmpty) {
+      showMessage(context, l.noActiveCenters);
+      return null;
+    }
+    if (centers.length == 1) return centers.first;
     return showDialog<CenterInfo>(
       context: context,
       builder: (ctx) => SimpleDialog(
         title: Text(l.chooseCenter),
-        children: [for (final c in centers) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, c), child: Text('${c.name} (${c.code})'))],
+        children: [
+          Padding(padding: const EdgeInsets.fromLTRB(24, 0, 24, 8), child: Text(l.centerCodeHint, style: Theme.of(ctx).textTheme.bodySmall)),
+          for (final c in centers)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, c),
+              child: ListTile(contentPadding: EdgeInsets.zero, title: Text(c.name), subtitle: Text('${l.centerCode}: ${c.code}')),
+            ),
+        ],
       ),
     );
   }
 
-  Future<void> _addAccount(String kind) async {
+  Future<void> _addSpecialist() async {
     final center = await _pickCenter();
     if (center == null || !mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => kind == 'child' ? CreateChildPage(centerId: center.id) : CreateStaffPage(centerId: center.id),
-    ));
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CreateStaffPage(centerId: center.id)));
     _cubit.reload(quiet: true);
   }
 
@@ -90,28 +100,6 @@ class _AccountsPageState extends State<AccountsPage> {
         final res = await repo.setStatus(acc.id, !active);
         if (!mounted) return;
         res.fold((f) => showMessage(context, errorText(l, f)), (_) => _cubit.reload(quiet: true));
-      case _AccAct.move:
-        final center = await _pickCenter();
-        if (center == null || !mounted) return;
-        String? specialistId;
-        if (acc.role == 'child') {
-          final staff = (await sl<StaffRepository>().list(centerId: center.id)).fold((_) => <StaffMember>[], (s) => s);
-          if (!mounted) return;
-          specialistId = await showDialog<String>(
-            context: context,
-            builder: (ctx) => SimpleDialog(
-              title: Text(l.chooseSpecialist),
-              children: [for (final s in staff.where((s) => !s.isHidden)) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, s.id), child: Text(s.displayName))],
-            ),
-          );
-          if (specialistId == null) return;
-        }
-        final res = await repo.move(acc.id, centerId: center.id, specialistId: specialistId);
-        if (!mounted) return;
-        res.fold((f) => showMessage(context, errorText(l, f)), (_) {
-          showMessage(context, l.saved);
-          _cubit.reload(quiet: true);
-        });
     }
   }
 
@@ -125,15 +113,7 @@ class _AccountsPageState extends State<AccountsPage> {
       'child': l.roleChild,
     };
     return Scaffold(
-      floatingActionButton: PopupMenuButton<String>(
-        tooltip: l.addAccount,
-        onSelected: _addAccount,
-        itemBuilder: (_) => [
-          PopupMenuItem(value: 'specialist', child: Text(l.addSpecialist)),
-          PopupMenuItem(value: 'child', child: Text(l.addChild)),
-        ],
-        child: IgnorePointer(child: FloatingActionButton.extended(onPressed: () {}, icon: const Icon(Icons.person_add_alt), label: Text(l.addAccount))),
-      ),
+      floatingActionButton: FloatingActionButton.extended(onPressed: _addSpecialist, icon: const Icon(Icons.person_add_alt), label: Text(l.addSpecialist)),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -201,7 +181,6 @@ class _AccountsPageState extends State<AccountsPage> {
                                     itemBuilder: (_) => [
                                       PopupMenuItem(value: _AccAct.reset, child: Text(l.resetPassword)),
                                       PopupMenuItem(value: _AccAct.toggle, child: Text(a.status == 'active' ? l.disableAccount : l.enableAccount)),
-                                      if (!a.isMainAdmin) PopupMenuItem(value: _AccAct.move, child: Text(l.moveToCenter)),
                                     ],
                                   ),
                           ),

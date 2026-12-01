@@ -140,6 +140,9 @@ class AssessmentItem {
     required this.isNext,
     required this.locked,
     this.masteredAt,
+    this.skipped = false,
+    this.carried = false,
+    this.prevResult,
   });
 
   final String id;
@@ -159,6 +162,15 @@ class AssessmentItem {
   final DateTime? masteredAt;
   bool get mastered => masteredAt != null;
 
+  /// Phase 8: passed because the specialist skipped this age stage (judged already able).
+  final bool skipped;
+
+  /// Phase 8: a pass brought over from the previous assessment (not asked again).
+  final bool carried;
+
+  /// Phase 8: the result in the previous assessment: pass · fail · acquired (learned in training), or null.
+  final String? prevResult;
+
   factory AssessmentItem.fromJson(Map<String, dynamic> j) => AssessmentItem(
         id: str(j['id']),
         position: intOf(j['position']),
@@ -171,6 +183,9 @@ class AssessmentItem {
         isNext: boolOf(j['isNext']),
         locked: boolOf(j['locked']),
         masteredAt: dateOf(j['masteredAt']),
+        skipped: boolOf(j['skipped']),
+        carried: boolOf(j['carried']),
+        prevResult: strOrNull(j['prevResult']),
       );
 }
 
@@ -184,7 +199,9 @@ class AnswerOutcome {
 }
 
 /// One activity of the errors report.
-typedef ErrorItem = ({String id, int itemNo, String text, String? ageLabel, bool mastered});
+/// Phase 8: [prevResult] is the earlier assessment's result, [explanation] the book's note for the family,
+/// [suggested] = in the last plan and still not acquired (preselected for the next plan).
+typedef ErrorItem = ({String id, int itemNo, String text, String? ageLabel, bool mastered, String? prevResult, String? explanation, bool suggested});
 
 class ErrorsGroup {
   const ErrorsGroup(this.domainId, this.nameAr, this.nameEn, this.items);
@@ -195,6 +212,62 @@ class ErrorsGroup {
   final List<ErrorItem> items;
 
   String name(String locale) => locale == 'ar' || nameEn.isEmpty ? nameAr : nameEn;
+}
+
+typedef ProgressItem = ({int itemNo, String textAr, DateTime? acquiredAt});
+
+/// Phase 8: a child's progress in one domain (from the latest assessment, the acquisitions and the home marks).
+class DomainProgressSummary {
+  const DomainProgressSummary({
+    required this.domainId,
+    required this.nameAr,
+    required this.nameEn,
+    required this.passed,
+    required this.failed,
+    required this.acquired,
+    required this.needsPractice,
+    this.home,
+  });
+
+  final String domainId;
+  final String nameAr;
+  final String nameEn;
+  final int passed;
+  final int failed;
+  final List<ProgressItem> acquired;
+  final List<ProgressItem> needsPractice;
+  final ({int total, int done, int notDone, int open})? home;
+
+  String name(String locale) => locale == 'ar' || nameEn.isEmpty ? nameAr : nameEn;
+
+  factory DomainProgressSummary.fromJson(Map<String, dynamic> j) {
+    ProgressItem item(Map<String, dynamic> x) => (itemNo: intOf(x['itemNo']), textAr: str(x['textAr']), acquiredAt: dateOf(x['acquiredAt']));
+    final h = j['home'] as Map<String, dynamic>?;
+    return DomainProgressSummary(
+      domainId: str(j['domainId']),
+      nameAr: str(j['nameAr']),
+      nameEn: str(j['nameEn']),
+      passed: intOf(j['passed']),
+      failed: intOf(j['failed']),
+      acquired: listOf(j['acquired']).map(item).toList(),
+      needsPractice: listOf(j['needsPractice']).map(item).toList(),
+      home: h == null ? null : (total: intOf(h['total']), done: intOf(h['done']), notDone: intOf(h['notDone']), open: intOf(h['open'])),
+    );
+  }
+}
+
+class ChildProgress {
+  const ChildProgress({required this.domains, this.latestAssessmentId, this.latestAssessmentAt});
+
+  final String? latestAssessmentId;
+  final DateTime? latestAssessmentAt;
+  final List<DomainProgressSummary> domains;
+
+  factory ChildProgress.fromJson(Map<String, dynamic> j) => ChildProgress(
+        latestAssessmentId: strOrNull(j['latestAssessmentId']),
+        latestAssessmentAt: dateOf(j['latestAssessmentAt']),
+        domains: listOf(j['domains']).map(DomainProgressSummary.fromJson).toList(),
+      );
 }
 
 class AssessmentRepository {
@@ -233,11 +306,30 @@ class AssessmentRepository {
 
   Future<Either<Failure, void>> cancel(String id) async => (await _api.post('/assessments/$id/cancel')).map((_) {});
 
+  /// Phase 8: pass the whole age stage being tested in this domain (marked "skipped"; the guide's order stays).
+  Future<Either<Failure, ({int skipped, bool justCompleted})>> skipStage(String id, String domainId) async =>
+      (await _api.post('/assessments/$id/domains/$domainId/skip-stage')).map((d) {
+        final m = d as Map<String, dynamic>;
+        return (skipped: intOf(m['skipped']), justCompleted: boolOf(m['justCompleted']));
+      });
+
+  Future<Either<Failure, ChildProgress>> progress(String childId) async =>
+      (await _api.get('/children/$childId/progress')).map((d) => ChildProgress.fromJson(d as Map<String, dynamic>));
+
   Future<Either<Failure, List<ErrorsGroup>>> errors(String id) async => (await _api.get('/assessments/$id/errors')).map((d) {
         final m = d as Map<String, dynamic>;
         return listOf(m['domains']).map((g) {
           final items = listOf(g['items'])
-              .map((i) => (id: str(i['id']), itemNo: intOf(i['itemNo']), text: str(i['textAr']), ageLabel: strOrNull(i['ageLabel']), mastered: boolOf(i['mastered'])))
+              .map((i) => (
+                    id: str(i['id']),
+                    itemNo: intOf(i['itemNo']),
+                    text: str(i['textAr']),
+                    ageLabel: strOrNull(i['ageLabel']),
+                    mastered: boolOf(i['mastered']),
+                    prevResult: strOrNull(i['prevResult']),
+                    explanation: strOrNull(i['explanation']),
+                    suggested: boolOf(i['suggested']),
+                  ))
               .toList();
           return ErrorsGroup(str(g['domainId']), str(g['nameAr']), str(g['nameEn']), items);
         }).toList();

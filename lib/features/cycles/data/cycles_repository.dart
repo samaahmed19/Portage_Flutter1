@@ -200,101 +200,68 @@ class ChildCycle {
       );
 }
 
-/// A child due (or overdue) for the next assessment.
-class DueChild {
-  const DueChild({required this.childId, required this.childName, required this.specialistName, required this.dueOn, required this.daysLeft, required this.status, this.inProgressId});
-
-  final String childId;
-  final String childName;
-  final String specialistName;
-  final DateTime? dueOn;
-  final int daysLeft;
-  final String status;
-  final String? inProgressId;
-
-  factory DueChild.fromJson(Map<String, dynamic> j) => DueChild(
-        childId: str(j['childId']),
-        childName: str(j['childName']),
-        specialistName: str(j['specialistName']),
-        dueOn: DateTime.tryParse(str(j['dueOn'])),
-        daysLeft: intOf(j['daysLeft']),
-        status: str(j['status']),
-        inProgressId: strOrNull(j['inProgressId']),
-      );
-}
-
-class DashboardLayout {
-  const DashboardLayout({required this.order, required this.hidden});
-
-  final List<String> order;
-  final Set<String> hidden;
-
-  static const cards = ['kpis', 'today', 'week', 'due', 'retest', 'attention', 'sessionsTrend', 'masteredTrend', 'domains'];
-
-  factory DashboardLayout.fromJson(Map<String, dynamic>? j) {
-    List<String> strings(Object? v) => (v as List? ?? const []).map((e) => e.toString()).toList();
-    final order = strings(j?['order']).where(cards.contains).toSet().toList();
-    return DashboardLayout(
-      order: [...order, ...cards.where((c) => !order.contains(c))],
-      hidden: strings(j?['hidden']).where(cards.contains).toSet(),
-    );
-  }
-}
-
-class Dashboard {
-  const Dashboard({
-    required this.layout,
-    required this.kpis,
-    required this.today,
-    required this.week,
-    required this.due,
-    required this.retest,
-    required this.attention,
-    required this.sessionsTrend,
-    required this.masteredTrend,
-    required this.domains,
-    required this.mine,
+/// Phase 8: one assigned child on the "my work" dashboard.
+class DashChild {
+  const DashChild({
+    required this.id,
+    required this.fullName,
+    required this.ageMonths,
+    required this.hasPhoto,
+    required this.photoVersion,
+    required this.assessmentStatus,
+    this.openAssessmentId,
+    this.lastAssessmentAt,
+    this.nextAssessmentOn,
+    this.training,
   });
 
-  final DashboardLayout layout;
-  final Map<String, int?> kpis;
-  final List<TherapySession> today;
-  final List<TherapySession> week;
-  final List<DueChild> due;
-  final List<({String planId, String childId, String childName, int toCheck})> retest;
-  final List<({String childId, String childName, String reason, int count})> attention;
-  final List<({DateTime week, int done, int missed})> sessionsTrend;
-  final List<({DateTime week, int mastered})> masteredTrend;
-  final List<DomainScore> domains;
+  final String id;
+  final String fullName;
+  final int ageMonths;
+  final bool hasPhoto;
+  final int photoVersion;
 
-  /// A specialist's own children (not the whole center).
-  final bool mine;
+  /// none · in_progress · running · due · overdue
+  final String assessmentStatus;
+  final String? openAssessmentId;
+  final DateTime? lastAssessmentAt;
+  final DateTime? nextAssessmentOn;
 
-  int kpi(String k) => kpis[k] ?? 0;
+  /// The current weekly plan: items, items the family marked at home, items waiting for the specialist's check.
+  final ({String planId, int total, int homeDone, int toCheck})? training;
 
-  factory Dashboard.fromJson(Map<String, dynamic> j) {
-    final k = (j['kpis'] as Map<String, dynamic>? ?? const {}).map((key, v) => MapEntry(key, v == null ? null : intOf(v)));
-    final scope = j['scope'] as Map<String, dynamic>? ?? const {};
-    return Dashboard(
-      layout: DashboardLayout.fromJson(j['layout'] as Map<String, dynamic>?),
-      kpis: k,
-      today: listOf(j['today']).map(TherapySession.fromJson).toList(),
-      week: listOf(j['week']).map(TherapySession.fromJson).toList(),
-      due: listOf(j['due']).map(DueChild.fromJson).toList(),
-      retest: listOf(j['retest'])
-          .map((r) => (planId: str(r['planId']), childId: str(r['childId']), childName: str(r['childName']), toCheck: intOf(r['toCheck'])))
-          .toList(),
-      attention: listOf(j['attention'])
-          .map((r) => (childId: str(r['childId']), childName: str(r['childName']), reason: str(r['reason']), count: intOf(r['count'])))
-          .toList(),
-      sessionsTrend: listOf(j['sessionsTrend'])
-          .map((r) => (week: DateTime.tryParse(str(r['week'])) ?? DateTime(2000), done: intOf(r['done']), missed: intOf(r['missed'])))
-          .toList(),
-      masteredTrend: listOf(j['masteredTrend']).map((r) => (week: DateTime.tryParse(str(r['week'])) ?? DateTime(2000), mastered: intOf(r['mastered']))).toList(),
-      domains: listOf(j['domains']).map(DomainScore.fromJson).toList(),
-      mine: boolOf(scope['mine']),
+  factory DashChild.fromJson(Map<String, dynamic> j) {
+    final tr = j['training'] as Map<String, dynamic>?;
+    return DashChild(
+      id: str(j['id']),
+      fullName: str(j['fullName']),
+      ageMonths: intOf(j['ageMonths']),
+      hasPhoto: boolOf(j['hasPhoto']),
+      photoVersion: intOf(j['photoVersion']),
+      assessmentStatus: str(j['assessmentStatus']),
+      openAssessmentId: strOrNull(j['openAssessmentId']),
+      lastAssessmentAt: dateOf(j['lastAssessmentAt']),
+      nextAssessmentOn: DateTime.tryParse(str(j['nextAssessmentOn'])),
+      training: tr == null ? null : (planId: str(tr['planId']), total: intOf(tr['total']), homeDone: intOf(tr['homeDone']), toCheck: intOf(tr['toCheck'])),
     );
   }
+}
+
+/// Phase 8: the specialist's (and admin's) "my work" dashboard: assigned children, plans to verify, today's sessions.
+class Dashboard {
+  const Dashboard({required this.children, required this.today, required this.retest});
+
+  final List<DashChild> children;
+  final List<TherapySession> today;
+  final List<({String planId, String childId, String childName, int toCheck})> retest;
+
+  factory Dashboard.fromJson(Map<String, dynamic> j) => Dashboard(
+        children: listOf(j['children']).map(DashChild.fromJson).toList(),
+        today: listOf(j['today']).map(TherapySession.fromJson).toList(),
+        retest: listOf(j['retest'])
+            .map((r) => (planId: str(r['planId']), childId: str(r['childId']), childName: str(r['childName']), toCheck: intOf(r['toCheck'])))
+            .toList(),
+      );
 }
 
 String _day(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -307,11 +274,7 @@ class CyclesRepository {
   Future<Either<Failure, ChildCycle>> childCycle(String childId) async =>
       (await _api.get('/children/$childId/cycle')).map((d) => ChildCycle.fromJson(d as Map<String, dynamic>));
 
-  Future<Either<Failure, Dashboard>> dashboard({String? specialistId}) async =>
-      (await _api.get('/dashboard${specialistId == null ? '' : '?specialistId=$specialistId'}')).map((d) => Dashboard.fromJson(d as Map<String, dynamic>));
-
-  Future<Either<Failure, DashboardLayout>> saveLayout(DashboardLayout layout) async =>
-      (await _api.put('/dashboard/layout', {'order': layout.order, 'hidden': layout.hidden.toList()})).map((d) => DashboardLayout.fromJson(d as Map<String, dynamic>));
+  Future<Either<Failure, Dashboard>> dashboard() async => (await _api.get('/dashboard')).map((d) => Dashboard.fromJson(d as Map<String, dynamic>));
 
   Future<Either<Failure, List<TherapySession>>> sessions(DateTime from, DateTime to, {String? specialistId}) async =>
       (await _api.get('/sessions?from=${_day(from)}&to=${_day(to)}${specialistId == null ? '' : '&specialistId=$specialistId'}'))

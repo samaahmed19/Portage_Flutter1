@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
+import '../../../core/share/share_actions.dart';
 import '../../../core/state/load_cubit.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/states.dart';
@@ -47,6 +48,7 @@ class _StaffDetailsPageState extends State<StaffDetailsPage> {
                   constraints: const BoxConstraints(maxWidth: 720),
                   child: ProfileCard(
                     profile: p,
+                    actions: const {ShareAction.download},
                     onEdit: () async {
                       final updated = await Navigator.of(context).push<Profile>(MaterialPageRoute(builder: (_) => EditProfilePage(target: _target, profile: p)));
                       if (updated != null) _cubit.set(updated);

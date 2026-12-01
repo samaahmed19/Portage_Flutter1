@@ -8,6 +8,7 @@ String errorText(AppLocalizations l, Failure f) => switch (f.code) {
       'UNAUTHORIZED' => l.errSessionEnded,
       'FORBIDDEN' => l.errForbidden,
       'NOT_FOUND' => l.errNotFound,
+      'NO_DEFAULT_BOOK' => l.errNoDefaultBook,
       'DUPLICATE_VALUE' => l.errDuplicate,
       'CENTER_SUSPENDED' => l.errCenterSuspended,
       'WRONG_PASSWORD' => l.errWrongPassword,

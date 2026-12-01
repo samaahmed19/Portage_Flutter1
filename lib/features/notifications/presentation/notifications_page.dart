@@ -125,7 +125,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     final nav = Navigator.of(context);
     if (n.entity == 'weekly_plan') {
       await nav.push(MaterialPageRoute<void>(builder: (_) => WeeklyPlanPage(planId: n.entityId)));
-    } else if (n.childId != null && !(me?.isChild ?? false)) {
+    } else if (n.childId != null && (me?.isStaff ?? false)) {
       await nav.push(MaterialPageRoute<void>(builder: (_) => ChildDetailsPage(childId: n.childId!)));
     }
     if (mounted) _load();

@@ -81,6 +81,31 @@ class _DomainAssessmentPageState extends State<DomainAssessmentPage> {
     });
   }
 
+  /// Phase 8: the specialist judges the child already succeeds at the age stage being tested here. Its open
+  /// items become passes marked "skipped"; the guide's order is kept (only the current stage can be skipped).
+  Future<void> _skipStage(AssessmentItem next) async {
+    final l = context.l;
+    final stage = [ageRangeText(l, next.ageFromMonths, next.ageToMonths), if ((next.ageLabel ?? '').isNotEmpty) '(${next.ageLabel})'].join(' ');
+    if (!await confirmDialog(context, title: l.skipStage, message: l.skipStageConfirm(stage), confirm: l.skipStage)) return;
+    setState(() => _savingId = next.id);
+    final res = await _repo.skipStage(widget.assessment.id, _domain.domainId);
+    if (!mounted) return;
+    setState(() => _savingId = null);
+    await res.fold((f) async => showMessage(context, errorText(l, f)), (out) async {
+      showMessage(context, l.stageSkipped(out.skipped));
+      final fresh = await _repo.get(widget.assessment.id);
+      if (!mounted) return;
+      final a = fresh.fold((_) => null, (v) => v);
+      final d = a?.domains.where((x) => x.domainId == _domain.domainId).firstOrNull;
+      if (d != null) _domain = d;
+      if (out.justCompleted && a != null && d != null) {
+        await _domainDone(AnswerOutcome(domain: d, justStopped: false, justCompleted: true, readyToFinish: a.readyToFinish));
+        return;
+      }
+      await _load(scrollToNext: true);
+    });
+  }
+
   /// Feature 3 flow: a stopped (or completed) domain moves straight to the next domain; after the last one,
   /// the assessment is finished and the errors report opens.
   Future<void> _domainDone(AnswerOutcome out) async {
@@ -205,14 +230,24 @@ class _DomainAssessmentPageState extends State<DomainAssessmentPage> {
                     final it = items[i];
                     final key = _keys.putIfAbsent(it.id, GlobalKey.new);
                     final showStage = i == 0 || items[i - 1].ageFromMonths != it.ageFromMonths;
+                    // The stage holding the next item to test can be skipped as a whole.
+                    final next = items.where((x) => x.isNext).firstOrNull;
+                    final skippable = showStage && _editable && _savingId == null && next != null && next.ageFromMonths == it.ageFromMonths &&
+                        next.ageToMonths == it.ageToMonths && next.ageLabel == it.ageLabel;
                     return Column(key: key, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       if (showStage)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
-                          child: Text(
-                            [ageRangeText(l, it.ageFromMonths, it.ageToMonths), if ((it.ageLabel ?? '').isNotEmpty) '(${it.ageLabel})'].join(' '),
-                            style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.primary),
-                          ),
+                          child: Row(children: [
+                            Expanded(
+                              child: Text(
+                                [ageRangeText(l, it.ageFromMonths, it.ageToMonths), if ((it.ageLabel ?? '').isNotEmpty) '(${it.ageLabel})'].join(' '),
+                                style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.primary),
+                              ),
+                            ),
+                            if (skippable)
+                              TextButton.icon(onPressed: () => _skipStage(next), icon: const Icon(Icons.fast_forward_outlined, size: 18), label: Text(l.skipStage)),
+                          ]),
                         ),
                       _ItemRow(
                         item: it,
@@ -269,6 +304,25 @@ class _ItemRow extends StatelessWidget {
                 Text(item.textAr, style: t.textTheme.bodyLarge),
                 // Feature 4: failed here, confirmed as mastered later after the weekly plan.
                 if (item.mastered) const Padding(padding: EdgeInsets.only(top: 4), child: MasteredBadge()),
+                // Phase 8: how this answer came about, and the previous assessment's result for comparison.
+                if (item.skipped || item.carried || (item.prevResult != null && !item.carried))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Wrap(spacing: 6, runSpacing: 4, children: [
+                      if (item.skipped) _Tag(icon: Icons.fast_forward_outlined, text: l.tagSkipped, color: s.secondary),
+                      if (item.carried) _Tag(icon: Icons.history, text: l.tagCarried, color: s.primary),
+                      if (item.prevResult != null && !item.carried)
+                        _Tag(
+                          icon: Icons.compare_arrows,
+                          text: l.tagPrevious(switch (item.prevResult) {
+                            'pass' => l.canDo,
+                            'acquired' => l.prevAcquired,
+                            _ => l.cannotDo,
+                          }),
+                          color: item.prevResult == 'fail' ? s.error : s.tertiary,
+                        ),
+                    ]),
+                  ),
               ]),
             ),
             const SizedBox(width: 8),
@@ -335,6 +389,28 @@ class _ResultButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A small label under an activity (skipped stage, carried over, last result).
+class _Tag extends StatelessWidget {
+  const _Tag({required this.icon, required this.text, required this.color});
+
+  final IconData icon;
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 4),
+        Flexible(child: Text(text, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color))),
+      ]),
     );
   }
 }

@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appName": "Smart Portage",
+  "appName": "Trisomy",
   "appTagline": "Rehabilitation follow-up from the center to home",
   "cancel": "Cancel",
   "confirm": "Confirm",
@@ -312,7 +312,7 @@
   "stepMainAdmin": "Main admin",
   "centerName": "Center name",
   "centerCode": "Center code",
-  "centerCodeHelp": "Short, English letters/digits/dash, e.g. nour-center",
+  "centerCodeHelp": "A short English name that identifies the center (letters, digits, dash), e.g. nour-center. The admin signs in as admin-<code>. It cannot change later.",
   "invalidCenterCode": "2–30 lower-case letters, digits or dashes",
   "centerCodeTaken": "This center code is already used.",
   "mainAdminHelp": "The main admin manages the specialists of the center and cannot be deleted by other admins.",
@@ -342,10 +342,7 @@
   "resetBackupAdmin": "New backup admin password",
   "resetBackupAdminConfirm": "Generate a new password for the hidden backup admin?",
   "searchAccounts": "Search by name or username",
-  "addAccount": "Add account",
   "chooseCenter": "Choose a center",
-  "chooseSpecialist": "Choose a specialist",
-  "moveToCenter": "Move to another center",
   "disableAccount": "Disable account",
   "enableAccount": "Enable account",
   "welcomeChild": "Welcome, {name}",
@@ -384,29 +381,15 @@
   "activityText": "Activity",
   "addActivity": "Add activity",
   "editActivity": "Edit activity",
-  "deleteActivity": "Delete activity",
-  "deleteActivityConfirm": "Delete activity {no}? Assessments already started keep their copy.",
-  "@deleteActivityConfirm": {
-    "placeholders": {
-      "no": {
-        "type": "int"
-      }
-    }
-  },
   "invalidNumber": "Enter a whole number",
   "invalidMonths": "0–216 months",
   "toBeforeFrom": "\"To\" must be after \"From\"",
   "searchActivities": "Search activities",
   "noActivitiesYet": "No activities yet",
-  "noActivitiesYetOwner": "Import the activities file (Excel or CSV) or add them one by one.",
+  "noActivitiesYetOwner": "Restore the default book (portage.csv) or import a new one.",
   "noActivitiesYetStaff": "The platform owner has not added the activities yet.",
-  "domainInAssessment": "Included in the assessment",
   "domainNotInAssessment": "Not included in the assessment",
-  "importExport": "Import / export",
   "importActivities": "Import Excel, CSV or PDF",
-  "exportExcel": "Export Excel",
-  "exportCsv": "Export CSV",
-  "downloadTemplate": "Download an empty template",
   "importOnWebOnly": "Importing files works in the web version for now.",
   "importPreview": "Check before saving",
   "rowsCount": "{count} activities in the file",
@@ -880,83 +863,10 @@
   "startEarlyBody": "Center admins can start the next assessment early. The reason is kept in the record.",
   "startEarlyReason": "Reason",
   "dashMine": "My children",
-  "dashCenter": "The center",
-  "allSpecialists": "All specialists",
-  "arrangeDashboard": "Arrange",
-  "arrangeDashboardHint": "Drag to change the order; switch a card off to hide it. Saved on your account.",
-  "resetLayout": "Default",
-  "dashAllHidden": "Every card is hidden",
-  "dashAllHiddenHint": "Use \"Arrange\" to show cards again.",
-  "dashKpis": "Numbers",
   "dashToday": "Today's sessions",
-  "dashWeek": "Next 7 days",
-  "dashDue": "Assessments due",
   "dashRetest": "Plans to re-test",
-  "dashAttention": "Needs attention",
-  "dashSessionsTrend": "Sessions per week",
-  "dashMasteredTrend": "Mastered per week",
-  "dashDomains": "Domains (latest assessments)",
-  "kpiChildren": "Children",
-  "kpiInCycle": "{count} in a cycle",
-  "@kpiInCycle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "kpiSessionsToday": "Sessions today",
-  "kpiThisWeek": "{count} in 7 days",
-  "@kpiThisWeek": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "kpiDue": "Assessments due",
-  "kpiOverdue": "{count} late",
-  "@kpiOverdue": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "kpiToRecord": "Sessions to record",
-  "last8Weeks": "last 8 weeks",
-  "kpiHomeRate": "Done at home",
-  "kpiToRetest": "{count} to re-test",
-  "@kpiToRetest": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "kpiMastered30": "Mastered in 30 days",
-  "kpiFirstNeeded": "Need a first assessment",
-  "kpiInProgress": "{count} running",
-  "@kpiInProgress": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "noneDue": "No assessment is due.",
   "assessmentRunning": "Running",
   "noRetest": "Nothing to re-test.",
-  "noAttention": "Nothing needs attention.",
-  "attentionMissed": "Missed {count} sessions in 4 weeks",
-  "@attentionMissed": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "attentionNoAssessment": "No assessment yet",
   "errAssessmentNotDue": "The next assessment is not due yet.",
   "errChildAge": "The assessment covers children from 2 months to 3 years.",
   "errSessionInFuture": "A session is recorded on its day or after.",
@@ -1097,10 +1007,11 @@
   "searchHintTitle": "Search everything",
   "searchHint": "Type two letters or more. Arabic spelling variants (أ إ آ، ة ه، ى ي) match.",
   "clear": "Clear",
-  "showTips": "Show section tips",
+  "showTips": "Page help boxes",
+  "showTipsHint": "A short box at the top of each page that says what the page is for, with one tip.",
   "hideTips": "Hide tips",
-  "hintDashboardWhat": "Your day at a glance: sessions, assessments due, plans to re-test.",
-  "hintDashboardTip": "Tap a number or a child to open it; \"Arrange\" orders and hides the cards.",
+  "hintDashboardWhat": "Your children at a glance: assessment state, home practice, plans to check, today's sessions.",
+  "hintDashboardTip": "Tap a child's card to open the profile: assessment, error report and weekly plan are there.",
   "hintChildrenWhat": "Every child you follow, with their account and assessments.",
   "hintChildrenTip": "Open a child for the cycle, sessions, plans and history.",
   "hintScheduleWhat": "One session a week for each child, eight in a cycle.",
@@ -1108,7 +1019,7 @@
   "hintStaffWhat": "The specialists of the center and their children.",
   "hintStaffTip": "Give admin rights from the menu next to a name.",
   "hintActivitiesWhat": "The Portage activities, by domain and age.",
-  "hintActivitiesTip": "Assessments copy the activities when they start, so edits never change a running one.",
+  "hintActivitiesTip": "Filter by domain and age stage. Assessments copy the items when they start, so a new book never changes a running one.",
   "hintHomeWhat": "This week's plan and the next session.",
   "hintHomeTip": "Mark each activity \"Did it\" or \"Did not\" during the week.",
   "errPlanArchived": "This plan was replaced by a newer one. Open the current plan.",
@@ -1159,7 +1070,7 @@
   "contactDirectly": "Reach out directly",
   "noContactsYet": "No contact links yet",
   "linkCopied": "Link copied. Paste it in the app you want.",
-  "devWhatsappGreeting": "Hello, Smart Portage development team",
+  "devWhatsappGreeting": "Hello, Trisomy development team",
   "teamMemberRole": "Team member",
   "devGroupOther": "Also with us",
   "manageTeam": "Manage team",
@@ -1198,15 +1109,7 @@
   "linkWhatsapp": "WhatsApp",
   "soundsAndJoy": "Sounds and celebrations",
   "soundsOn": "Sounds",
-  "soundSet": "Sound style",
-  "soundSetSoft": "Soft",
-  "soundSetBells": "Bells",
-  "soundSetPlayful": "Playful",
   "soundVolume": "Volume",
-  "soundForNotifications": "Sound for new notifications",
-  "soundTrySuccess": "Try: well done",
-  "soundTryCelebrate": "Try: celebration",
-  "soundTryNotify": "Try: notification",
   "soundDeviceLimited": "On this device the app plays the system click and a short vibration for now. The full tones play in the browser.",
   "joyOn": "Celebrations for the children",
   "joyOnHint": "The bear cheers, with stars and balloons, when an activity is done or a skill is mastered.",
@@ -1224,5 +1127,208 @@
   "supervisor": "Supervisor",
   "coSupervisor": "Co-supervisor",
   "teamMembers": "Team",
-  "universityLine": "October 6 University · Faculty of Information Systems and Computer Science"
+  "universityLine": "October 6 University · Faculty of Information Systems and Computer Science",
+  "ownerOverview": "Platform overview",
+  "ownerOverviewHint": "How the centers use the app. Children's records stay with their centers.",
+  "ownerActiveCenters": "{count} active",
+  "@ownerActiveCenters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ownerAdmins": "Center admins",
+  "ownerSpecialists": "Specialists",
+  "ownerChildAccounts": "Child accounts",
+  "ownerActive30": "Signed in (30 days)",
+  "ownerNeverSignedIn": "{count} never signed in",
+  "@ownerNeverSignedIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ownerDisabled": "Disabled accounts",
+  "ownerCentersActivity": "Centers",
+  "noCenters": "No centers yet",
+  "ownerCenterCounts": "{staffN} staff · {childrenN} children",
+  "@ownerCenterCounts": {
+    "placeholders": {
+      "staffN": {
+        "type": "int"
+      },
+      "childrenN": {
+        "type": "int"
+      }
+    }
+  },
+  "ownerLastSignIn": "Last sign-in: {when}",
+  "@ownerLastSignIn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "ownerActive30Short": "{count} active",
+  "@ownerActive30Short": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashChildrenCount": "{count} children",
+  "@dashChildrenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashNoChildren": "No children assigned to you yet",
+  "dashNoChildrenHint": "Children assigned to you by the center appear here.",
+  "dashAllSessions": "All sessions",
+  "dashStatusInCycle": "In training cycle",
+  "dashStatusDue": "Reassessment due",
+  "dashStatusOverdue": "Reassessment overdue",
+  "dashStatusFirst": "Needs first assessment",
+  "dashNoAssessmentYet": "No assessment yet",
+  "dashLastAssessment": "Last assessment: {date}",
+  "@dashLastAssessment": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashNextAssessment": "Next assessment: {date}",
+  "@dashNextAssessment": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashNoPlan": "No home plan yet",
+  "dashTraining": "Home practice: {doneN} of {total}",
+  "@dashTraining": {
+    "placeholders": {
+      "doneN": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "noActiveCenters": "There is no active center to add the account to.",
+  "centerCodeHint": "The center code is a short Latin name for the center (like \"nour\"). It is part of the admin's username and cannot change.",
+  "catalogDomains": "Domains",
+  "ageStageFilter": "Age stage",
+  "allAgeStages": "All age stages",
+  "bookVersions": "Book versions",
+  "bookVersionsHint": "Each import keeps the book it replaced. Restoring puts a kept version back as the whole book; assessments already done keep their own copy of each item.",
+  "restoreDefaultBook": "Restore the default book",
+  "restoreBookConfirm": "Replace the current book with \"{name}\"? The current book is kept as a version.",
+  "@restoreBookConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreVersion": "Restore",
+  "bookRestored": "The book was restored",
+  "bookCurrent": "Current",
+  "bookDefault": "Default",
+  "bookKindSeed": "Default book (portage.csv)",
+  "bookKindImport": "Imported file",
+  "bookKindRestore": "Restored",
+  "bookVersionMeta": "{count} activities · {when}",
+  "@bookVersionMeta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "noBookVersions": "No versions kept yet",
+  "errNoDefaultBook": "There is no default book yet. Import portage.csv first.",
+  "progressByDomain": "Progress by domain",
+  "progressNoAssessment": "No finished assessment yet. Start the first assessment above.",
+  "progressAcquired": "{count} acquired",
+  "@progressAcquired": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressNeedsPractice": "{count} need practice",
+  "@progressNeedsPractice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressHome": "home {doneN} of {total}",
+  "@progressHome": {
+    "placeholders": {
+      "doneN": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "progressNeedsPracticeTitle": "Needs practice",
+  "progressAcquiredTitle": "Acquired skills",
+  "progressNothingOpen": "Nothing open in this domain.",
+  "childMore": "More",
+  "skipStage": "Skip this age stage",
+  "skipStageConfirm": "The child already succeeds at \"{stage}\"? Its open activities are recorded as passed and marked \"skipped\". The order of the guide stays the same.",
+  "@skipStageConfirm": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "stageSkipped": "{count} activities marked as skipped",
+  "@stageSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagSkipped": "Stage skipped",
+  "tagCarried": "Passed in the last assessment",
+  "tagPrevious": "Last time: {result}",
+  "@tagPrevious": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "prevAcquired": "Acquired in training",
+  "suggestedPreselected": "Activities still open from the last plan are already ticked: keep them, untick them, and add the new ones.",
+  "fromLastPlan": "From the last plan",
+  "explanationForFamily": "Explanation for the family",
+  "explanationHint": "How to practise this at home, in simple words",
+  "noExplanationYet": "No explanation yet: tap the pen to write one",
+  "howToPractise": "How to practise",
+  "childHomeCheer": "Little steps every day. Here is this week's play at home.",
+  "childFollowUp": "Follow-up",
+  "actAssessmentStageSkipped": "Skipped an age stage in an assessment",
+  "actCatalogRestored": "Restored a version of the activities book"
 }

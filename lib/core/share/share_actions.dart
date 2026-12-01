@@ -17,6 +17,9 @@ import 'file_saver.dart';
 ///
 /// The capture is an image of exactly what is on screen, so Arabic text prints correctly without
 /// any PDF font work, and nothing is sent anywhere unless the person chooses "Send".
+/// The buttons a [ShareableCard] may show under its content.
+enum ShareAction { copy, screenshot, download, send, print }
+
 class ShareableCard extends StatefulWidget {
   const ShareableCard({
     super.key,
@@ -25,6 +28,7 @@ class ShareableCard extends StatefulWidget {
     required this.fileName,
     this.onEdit,
     this.compact = false,
+    this.actions = const {ShareAction.copy, ShareAction.screenshot, ShareAction.download, ShareAction.send, ShareAction.print},
   });
 
   final Widget child;
@@ -36,6 +40,9 @@ class ShareableCard extends StatefulWidget {
   final String fileName;
   final VoidCallback? onEdit;
   final bool compact;
+
+  /// Phase 8: which secondary buttons appear (profiles drop copy and send, account cards keep copy and download).
+  final Set<ShareAction> actions;
 
   @override
   State<ShareableCard> createState() => _ShareableCardState();
@@ -135,13 +142,14 @@ class _ShareableCardState extends State<ShareableCard> {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    final on = widget.actions;
     final actions = <(IconData, String, VoidCallback)>[
       if (widget.onEdit != null) (Icons.edit_outlined, l.edit, widget.onEdit!),
-      (Icons.copy_outlined, l.copy, _copy),
-      (Icons.photo_camera_outlined, l.screenshot, _screenshot),
-      (Icons.download_outlined, l.download, _download),
-      (Icons.send_outlined, l.send, _send),
-      (Icons.print_outlined, l.print, _print),
+      if (on.contains(ShareAction.copy)) (Icons.copy_outlined, l.copy, _copy),
+      if (on.contains(ShareAction.screenshot)) (Icons.photo_camera_outlined, l.screenshot, _screenshot),
+      if (on.contains(ShareAction.download)) (Icons.download_outlined, l.download, _download),
+      if (on.contains(ShareAction.send)) (Icons.send_outlined, l.send, _send),
+      if (on.contains(ShareAction.print)) (Icons.print_outlined, l.print, _print),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       RepaintBoundary(
@@ -149,8 +157,8 @@ class _ShareableCardState extends State<ShareableCard> {
         // A solid background, so the captured image is not transparent.
         child: ColoredBox(color: Theme.of(context).colorScheme.surface, child: widget.child),
       ),
-      const SizedBox(height: 8),
-      Wrap(
+      if (actions.isNotEmpty) const SizedBox(height: 8),
+      if (actions.isNotEmpty) Wrap(
         alignment: WrapAlignment.center,
         spacing: 4,
         runSpacing: 4,

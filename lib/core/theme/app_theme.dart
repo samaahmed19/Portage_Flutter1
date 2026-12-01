@@ -15,6 +15,7 @@ class AppTheme {
       brightness: b,
       primary: dark ? AppColors.primaryDark : AppColors.primary,
       secondary: AppColors.accent,
+      tertiary: AppColors.coral,
       error: AppColors.danger,
       surface: dark ? AppColors.surfaceDark : AppColors.surfaceLight,
     );

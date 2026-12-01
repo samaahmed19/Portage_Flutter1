@@ -130,6 +130,42 @@ class ImportPreview {
   }
 }
 
+/// One kept copy of the activities book (after an import or a restore).
+class BookVersion {
+  const BookVersion({
+    required this.id,
+    required this.kind,
+    required this.label,
+    required this.activities,
+    required this.isDefault,
+    required this.isCurrent,
+    this.createdAt,
+    this.createdByName,
+  });
+
+  final String id;
+
+  /// seed · baseline · import · restore
+  final String kind;
+  final String label;
+  final int activities;
+  final bool isDefault;
+  final bool isCurrent;
+  final DateTime? createdAt;
+  final String? createdByName;
+
+  factory BookVersion.fromJson(Map<String, dynamic> j) => BookVersion(
+        id: str(j['id']),
+        kind: str(j['kind']),
+        label: str(j['label']),
+        activities: intOf(j['activities']),
+        isDefault: boolOf(j['isDefault']),
+        isCurrent: boolOf(j['isCurrent']),
+        createdAt: dateOf(j['createdAt']),
+        createdByName: strOrNull(j['createdByName']),
+      );
+}
+
 class CatalogRepository {
   CatalogRepository(this._api);
 
@@ -138,22 +174,9 @@ class CatalogRepository {
   Future<Either<Failure, List<PortageDomain>>> domains() async =>
       (await _api.get('/catalog/domains')).map((d) => (d as List).cast<Map<String, dynamic>>().map(PortageDomain.fromJson).toList());
 
-  Future<Either<Failure, PortageDomain>> setInAssessment(String id, bool value) async =>
-      (await _api.patch('/catalog/domains/$id', {'inAssessment': value})).map((d) => PortageDomain.fromJson(d as Map<String, dynamic>));
-
   Future<Either<Failure, List<Activity>>> activities({String? domainId, String? q}) async =>
       (await _api.get('/catalog/activities', query: {'domainId': domainId, 'q': q}))
           .map((d) => (d as List).cast<Map<String, dynamic>>().map(Activity.fromJson).toList());
-
-  Future<Either<Failure, Activity>> create(Activity a) async =>
-      (await _api.post('/catalog/activities', a.toJson())).map((d) => Activity.fromJson(d as Map<String, dynamic>));
-
-  Future<Either<Failure, Activity>> update(Activity a) async {
-    final body = a.toJson()..remove('domainId');
-    return (await _api.patch('/catalog/activities/${a.id}', body)).map((d) => Activity.fromJson(d as Map<String, dynamic>));
-  }
-
-  Future<Either<Failure, void>> remove(String id) async => (await _api.delete('/catalog/activities/$id')).map((_) {});
 
   Future<Either<Failure, ImportPreview>> preview(Uint8List bytes, String name) async =>
       (await _api.upload('/catalog/import/preview', 'file', bytes, name)).map((d) => ImportPreview.fromJson(d as Map<String, dynamic>));
@@ -162,6 +185,9 @@ class CatalogRepository {
       (await _api.post('/catalog/import/commit', {'mode': mode, 'rows': rows.map((r) => r.toJson()).toList()}))
           .map((d) => d as Map<String, dynamic>);
 
-  Future<Either<Failure, Uint8List>> exportFile(String format, {bool template = false}) =>
-      _api.bytes('/catalog/${template ? 'template' : 'export'}?format=$format');
+  /// Phase 8: every import keeps the previous book; the first one is the default ("portage.csv").
+  Future<Either<Failure, List<BookVersion>>> versions() async => (await _api.get('/catalog/versions')).map((d) => listOf(d).map(BookVersion.fromJson).toList());
+
+  /// Puts a kept version (or the default book when [id] is null) back as the whole book.
+  Future<Either<Failure, void>> restore(String? id) async => (await _api.post('/catalog/versions/${id ?? 'default'}/restore')).map((_) {});
 }

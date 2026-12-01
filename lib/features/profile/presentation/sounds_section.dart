@@ -5,8 +5,9 @@ import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/info_rows.dart';
 import '../../../core/widgets/joy.dart';
 
-/// Profile › "Sounds and celebrations": on/off, the sound set, volume, the notification tone and the
-/// children's celebrations (the bear and the confetti). Remembered on this device.
+/// Profile › "Sounds and celebrations": sounds on/off (notifications included) with a volume slider, and the
+/// children's celebrations (the bear and the confetti). Phase 8 dropped the sound-style picker, the separate
+/// notification switch and the three "try" buttons. Remembered on this device.
 class SoundsSection extends StatelessWidget {
   const SoundsSection({super.key});
 
@@ -15,7 +16,7 @@ class SoundsSection extends StatelessWidget {
     final l = context.l;
     final t = Theme.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([SoundFx.on, SoundFx.volume, SoundFx.toneSet, SoundFx.notifySound, Joy.on]),
+      listenable: Listenable.merge([SoundFx.on, SoundFx.volume, Joy.on]),
       builder: (context, _) {
         final on = SoundFx.on.value;
         return SectionCard(title: l.soundsAndJoy, icon: Icons.music_note_outlined, children: [
@@ -27,22 +28,6 @@ class SoundsSection extends StatelessWidget {
             onChanged: SoundFx.setOn,
           ),
           if (on) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 4, bottom: 4),
-              child: Text(l.soundSet, style: t.textTheme.labelLarge),
-            ),
-            SegmentedButton<ToneSet>(
-              segments: [
-                ButtonSegment(value: ToneSet.soft, icon: const Icon(Icons.spa_outlined), label: Text(l.soundSetSoft)),
-                ButtonSegment(value: ToneSet.bells, icon: const Icon(Icons.notifications_active_outlined), label: Text(l.soundSetBells)),
-                ButtonSegment(value: ToneSet.playful, icon: const Icon(Icons.toys_outlined), label: Text(l.soundSetPlayful)),
-              ],
-              selected: {SoundFx.toneSet.value},
-              showSelectedIcon: false,
-              style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(0, 48))),
-              onSelectionChanged: (v) => SoundFx.setToneSet(v.first),
-            ),
-            const SizedBox(height: 8),
             Row(children: [
               const Icon(Icons.volume_down_outlined),
               Expanded(
@@ -57,22 +42,8 @@ class SoundsSection extends StatelessWidget {
               ),
               const Icon(Icons.volume_up_outlined),
             ]),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              secondary: const Icon(Icons.notifications_outlined),
-              title: Text(l.soundForNotifications),
-              value: SoundFx.notifySound.value,
-              onChanged: SoundFx.setNotifySound,
-            ),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              OutlinedButton.icon(onPressed: () => SoundFx.play(Fx.success, force: true), icon: const Icon(Icons.play_arrow_outlined), label: Text(l.soundTrySuccess)),
-              OutlinedButton.icon(onPressed: () => SoundFx.play(Fx.celebrate, force: true), icon: const Icon(Icons.celebration_outlined), label: Text(l.soundTryCelebrate)),
-              OutlinedButton.icon(onPressed: () => SoundFx.play(Fx.notify, force: true), icon: const Icon(Icons.notifications_none), label: Text(l.soundTryNotify)),
-            ]),
-            if (!SoundFx.richSupported) ...[
-              const SizedBox(height: 8),
+            if (!SoundFx.richSupported)
               Text(l.soundDeviceLimited, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-            ],
           ],
           const Divider(height: 24),
           SwitchListTile(

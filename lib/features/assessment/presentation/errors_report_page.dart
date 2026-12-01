@@ -29,6 +29,10 @@ class _ErrorsReportPageState extends State<ErrorsReportPage> {
   Failure? _failure;
   int _index = 0;
   final _selected = <String>{};
+
+  /// Phase 8: explanations the specialist wrote for the family (item id → text); others use the book's note.
+  final _explanations = <String, String>{};
+  bool _suggestedApplied = false;
   bool _sending = false;
   String? _sendError;
 
@@ -53,7 +57,42 @@ class _ErrorsReportPageState extends State<ErrorsReportPage> {
       final sections = _sections();
       final first = sections.indexWhere((s) => s.$2.any((i) => !i.mastered));
       _index = first < 0 ? 0 : first;
+      // Phase 8: activities still open from the last plan are ticked for the next one (the specialist can untick).
+      final canEdit = sl<SessionCubit>().state.me?.canEdit ?? false;
+      if (!_suggestedApplied && canEdit && _assessment?.status == 'completed') {
+        _suggestedApplied = true;
+        for (final s in sections) {
+          for (final i in s.$2) {
+            if (i.suggested && !i.mastered && _selected.length < _max) _selected.add(i.id);
+          }
+        }
+      }
     });
+  }
+
+  bool get _hasSuggested => _sections().any((s) => s.$2.any((i) => i.suggested && !i.mastered));
+
+  Future<void> _editExplanation(ErrorItem it) async {
+    final l = context.l;
+    final c = TextEditingController(text: _explanations[it.id] ?? it.explanation ?? '');
+    final v = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.explanationForFamily),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(it.text, style: Theme.of(ctx).textTheme.bodyMedium),
+          const SizedBox(height: 12),
+          TextField(controller: c, maxLines: 4, maxLength: 1000, decoration: InputDecoration(labelText: l.explanationForFamily, hintText: l.explanationHint)),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: Text(l.save)),
+        ],
+      ),
+    );
+    c.dispose();
+    if (v == null || !mounted) return;
+    setState(() => _explanations[it.id] = v);
   }
 
   /// Every assessed domain (five sections), with its failed activities (possibly none).
@@ -108,7 +147,8 @@ class _ErrorsReportPageState extends State<ErrorsReportPage> {
     });
     // Keep the order of the report: by domain, then by the activity's place in the domain.
     final ordered = [for (final s in sections) for (final i in s.$2) if (_selected.contains(i.id)) i.id];
-    final res = await sl<WeeklyPlanRepository>().create(widget.assessmentId, ordered, notes: notes.text);
+    final explanations = {for (final id in ordered) if ((_explanations[id] ?? '').isNotEmpty) id: _explanations[id]!};
+    final res = await sl<WeeklyPlanRepository>().create(widget.assessmentId, ordered, notes: notes.text, explanations: explanations);
     if (!mounted) return;
     setState(() => _sending = false);
     res.fold(
@@ -178,6 +218,7 @@ class _ErrorsReportPageState extends State<ErrorsReportPage> {
                 constraints: const BoxConstraints(maxWidth: 820),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   if (editable) ...[ExplainNote(text: l.errorsReportHint), const SizedBox(height: 12)],
+                  if (editable && _hasSuggested) ...[ExplainNote(text: l.suggestedPreselected, icon: Icons.replay_outlined), const SizedBox(height: 12)],
                   if (canEdit && a.status != 'completed') ...[ExplainNote(text: l.finishBeforePlan, icon: Icons.info_outline), const SizedBox(height: 12)],
                   Row(children: [
                     Expanded(child: Text(cur.$1.name(locale), style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
@@ -228,8 +269,34 @@ class _ErrorsReportPageState extends State<ErrorsReportPage> {
                                     Text(it.text, style: t.textTheme.bodyLarge),
                                     if ((it.ageLabel ?? '').isNotEmpty) Text(it.ageLabel!, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
                                     if (it.mastered) const Padding(padding: EdgeInsets.only(top: 4), child: MasteredBadge()),
+                                    // Phase 8: the earlier result and "still open from the last plan".
+                                    if (!it.mastered && (it.suggested || it.prevResult != null))
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 4),
+                                        child: Text(
+                                          [
+                                            if (it.suggested) l.fromLastPlan,
+                                            if (it.prevResult == 'fail') l.tagPrevious(l.cannotDo),
+                                            if (it.prevResult == 'pass') l.tagPrevious(l.canDo),
+                                            if (it.prevResult == 'acquired') l.tagPrevious(l.prevAcquired),
+                                          ].join(l.listSeparator),
+                                          style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.tertiary),
+                                        ),
+                                      ),
+                                    // The explanation the family will read with this activity.
+                                    if (_selected.contains(it.id)) ...[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        (_explanations[it.id] ?? it.explanation ?? '').isEmpty
+                                            ? l.noExplanationYet
+                                            : '${l.explanationForFamily}: ${_explanations[it.id] ?? it.explanation}',
+                                        style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+                                      ),
+                                    ],
                                   ]),
                                 ),
+                                if (editable && _selected.contains(it.id))
+                                  IconButton(tooltip: l.explanationForFamily, icon: const Icon(Icons.edit_note_outlined), onPressed: () => _editExplanation(it)),
                               ]),
                             ),
                           ),

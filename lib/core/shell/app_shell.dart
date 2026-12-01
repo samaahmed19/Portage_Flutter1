@@ -9,7 +9,7 @@ import '../../features/activity_log/activity_log_page.dart';
 import '../../features/catalog/presentation/catalog_page.dart';
 import '../../features/children/presentation/children_page.dart';
 import '../../features/cycles/presentation/dashboard_page.dart';
-import '../../features/cycles/presentation/schedule_page.dart';
+import '../../features/platform/presentation/platform_overview_page.dart';
 import '../../features/home/child_home_page.dart';
 import '../../features/platform/presentation/accounts_page.dart';
 import '../../features/platform/presentation/centers_page.dart';
@@ -53,8 +53,9 @@ class _AppShellState extends State<AppShell> {
     final activities = _Dest('activities', Icons.extension_outlined, l.navActivities, const CatalogPage());
     final dashboard = _Dest('dashboard', Icons.space_dashboard_outlined, l.navDashboard, const DashboardPage());
     if (me.isPlatform) {
+      // Phase 8: the owner runs the platform; children's records stay with the centers.
       return [
-        dashboard,
+        _Dest('dashboard', Icons.space_dashboard_outlined, l.navDashboard, const PlatformOverviewPage()),
         _Dest('centers', Icons.apartment_outlined, l.navCenters, const CentersPage()),
         _Dest('accounts', Icons.manage_accounts_outlined, l.navAccounts, const AccountsPage()),
         activities,
@@ -67,7 +68,6 @@ class _AppShellState extends State<AppShell> {
     return [
       dashboard,
       _Dest('children', Icons.child_care_outlined, l.navChildren, const ChildrenPage()),
-      _Dest('schedule', Icons.calendar_month_outlined, l.navSchedule, const SchedulePage()),
       if (me.canManageCenter) _Dest('staff', Icons.groups_outlined, l.navStaff, const StaffPage()),
       activities,
       if (!me.isGuest) profile,
@@ -105,7 +105,8 @@ class _AppShellState extends State<AppShell> {
     ]);
     final actions = <Widget>[
       // Phase 6 (from CS Gawda / the ERP): search, the activity log for admins, and the notifications bell.
-      if (!me.isChild)
+      // Search finds children and staff of one center; the owner searches accounts on the Accounts page.
+      if (!me.isChild && !me.isPlatform)
         IconButton(
           tooltip: context.l.search,
           onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchPage())),

@@ -99,6 +99,7 @@ class SectionHintsSwitch extends StatelessWidget {
       builder: (context, off, _) => SwitchListTile(
         secondary: const Icon(Icons.tips_and_updates_outlined),
         title: Text(context.l.showTips),
+        subtitle: Text(context.l.showTipsHint),
         value: !off,
         onChanged: (v) => SectionHints.set(hidden: !v),
       ),

@@ -90,7 +90,7 @@ class _CentersPageState extends State<CentersPage> {
                           onTap: () => _act(_CenterAct.staff, c),
                           leading: Icon(Icons.apartment_outlined, color: c.active ? Theme.of(context).colorScheme.primary : Theme.of(context).disabledColor),
                           title: Text(c.name),
-                          subtitle: Text('${c.code} · ${l.staffCount(c.staffCount)} · ${l.childrenCount(c.childrenCount)}'
+                          subtitle: Text('${l.centerCode}: ${c.code} · ${l.staffCount(c.staffCount)} · ${l.childrenCount(c.childrenCount)}'
                               '${c.active ? '' : ' · ${l.suspended}'}'),
                           trailing: PopupMenuButton<_CenterAct>(
                             onSelected: (a) => _act(a, c),

@@ -17,6 +17,7 @@ class PlanItem {
     this.checkResult,
     this.checkedByName,
     this.mastered = false,
+    this.explanation,
   });
 
   final String id;
@@ -36,6 +37,9 @@ class PlanItem {
   /// Confirmed as mastered (also shown with a check on the assessment).
   final bool mastered;
 
+  /// Phase 8: how the family practises this at home (the specialist's words or the book's note).
+  final String? explanation;
+
   /// Done at home, not re-tested yet: what the specialist checks first.
   bool get toCheck => homeStatus == 'done' && checkResult == null;
 
@@ -50,6 +54,7 @@ class PlanItem {
         checkResult: strOrNull(j['checkResult']),
         checkedByName: strOrNull(j['checkedByName']),
         mastered: boolOf(j['mastered']),
+        explanation: strOrNull(j['explanation']),
       );
 }
 
@@ -150,8 +155,13 @@ class WeeklyPlanRepository {
   final ApiClient _api;
 
   /// From the errors report: the chosen failed activities become the child's plan (the previous one is archived).
-  Future<Either<Failure, WeeklyPlan>> create(String assessmentId, List<String> itemIds, {String? notes}) async =>
-      (await _api.post('/assessments/$assessmentId/weekly-plans', {'itemIds': itemIds, if ((notes ?? '').trim().isNotEmpty) 'notes': notes!.trim()}))
+  /// Phase 8: [explanations] (item id → text for the family) overrides the book's note for those items.
+  Future<Either<Failure, WeeklyPlan>> create(String assessmentId, List<String> itemIds, {String? notes, Map<String, String> explanations = const {}}) async =>
+      (await _api.post('/assessments/$assessmentId/weekly-plans', {
+        'itemIds': itemIds,
+        if ((notes ?? '').trim().isNotEmpty) 'notes': notes!.trim(),
+        if (explanations.isNotEmpty) 'explanations': explanations,
+      }))
           .map((d) => WeeklyPlan.fromJson(d as Map<String, dynamic>));
 
   Future<Either<Failure, List<WeeklyPlan>>> forChild(String childId) async =>

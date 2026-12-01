@@ -13,12 +13,12 @@ import '../../../core/widgets/password_field.dart';
 import '../../../core/widgets/states.dart';
 import '../../assessment/assessment_entry_page.dart';
 import '../../assessment/presentation/assessment_history_card.dart';
+import '../../assessment/presentation/child_progress_card.dart';
 import '../../cycles/presentation/child_cycle_card.dart';
 import '../../weekly_plan/presentation/weekly_plan_page.dart';
 import '../../profile/data/account_target.dart';
 import '../../profile/data/profile_models.dart';
 import '../../profile/data/profile_repository.dart';
-import '../../profile/presentation/devices_page.dart';
 import '../../profile/presentation/edit_profile_page.dart';
 import '../../profile/presentation/profile_view.dart';
 import '../../staff/data/staff_repository.dart';
@@ -38,6 +38,15 @@ class _ChildDetailsPageState extends State<ChildDetailsPage> {
   final _history = GlobalKey<AssessmentHistoryCardState>();
   final _plans = GlobalKey<WeeklyPlansCardState>();
   final _cycle = GlobalKey<ChildCycleCardState>();
+  final _progress = GlobalKey<ChildProgressCardState>();
+
+  void _reloadAll() {
+    _history.currentState?.reload();
+    _plans.currentState?.reload();
+    _cycle.currentState?.reload();
+    _progress.currentState?.reload();
+  }
+
   late final LoadCubit<Profile> _cubit = LoadCubit(() => sl<ProfileRepository>().load(_target));
 
   @override
@@ -152,31 +161,40 @@ class _ChildDetailsPageState extends State<ChildDetailsPage> {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 720),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      // Phase 8 order: who the child is, the next step, the current plan and report, progress,
+                      // then the record (assessment history, cycle and attendance) and the less frequent actions.
                       ProfileCard(profile: p, onEdit: (me?.canEdit ?? false) ? () => _edit(p) : null),
                       const SizedBox(height: 12),
-                      if (me?.canEdit ?? false) SectionCard(title: l.actions, icon: Icons.tune, children: [
-                        ActionTile(icon: Icons.assignment_outlined, label: l.startOrContinueAssessment, onTap: () async {
-                          await Navigator.of(context).push(
-                              MaterialPageRoute<void>(builder: (_) => AssessmentEntryPage(childId: p.id, childName: p.child?.fullName ?? p.displayName)));
-                          _history.currentState?.reload();
-                          _plans.currentState?.reload();
-                          _cycle.currentState?.reload();
-                        }),
-                        ActionTile(icon: Icons.edit_outlined, label: l.editProfile, onTap: () => _edit(p)),
-                        ActionTile(icon: Icons.password_outlined, label: l.resetPassword, onTap: () => _resetPassword(p)),
-                        ActionTile(icon: Icons.devices_outlined, label: l.connectedDevices, onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: (_) => DevicesPage(target: _target, title: p.child?.fullName ?? p.displayName)))),
-                        if (me?.canManageCenter ?? false)
-                          ActionTile(icon: Icons.swap_horiz, label: l.changeSpecialist, onTap: () => _reassign(p)),
-                        ActionTile(icon: Icons.history, label: l.childHistory, onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: (_) => ActivityLogPage(childId: p.id, childName: p.child?.fullName ?? p.displayName)))),
-                      ]),
+                      if (me?.canEdit ?? false) ...[
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                          onPressed: () async {
+                            await Navigator.of(context).push(
+                                MaterialPageRoute<void>(builder: (_) => AssessmentEntryPage(childId: p.id, childName: p.child?.fullName ?? p.displayName)));
+                            _reloadAll();
+                          },
+                          icon: const Icon(Icons.assignment_outlined),
+                          label: Text(l.startOrContinueAssessment),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      WeeklyPlansCard(key: _plans, childId: p.id),
                       const SizedBox(height: 12),
-                      ChildCycleCard(key: _cycle, childId: p.id, editable: me?.canEdit ?? false),
+                      ChildProgressCard(key: _progress, childId: p.id, onChanged: _reloadAll),
                       const SizedBox(height: 12),
                       AssessmentHistoryCard(key: _history, childId: p.id),
                       const SizedBox(height: 12),
-                      WeeklyPlansCard(key: _plans, childId: p.id),
+                      ChildCycleCard(key: _cycle, childId: p.id, editable: me?.canEdit ?? false),
+                      if (me?.canEdit ?? false) ...[
+                        const SizedBox(height: 12),
+                        SectionCard(title: l.childMore, icon: Icons.more_horiz, children: [
+                          ActionTile(icon: Icons.password_outlined, label: l.resetPassword, onTap: () => _resetPassword(p)),
+                          if (me?.canManageCenter ?? false)
+                            ActionTile(icon: Icons.swap_horiz, label: l.changeSpecialist, onTap: () => _reassign(p)),
+                          ActionTile(icon: Icons.history, label: l.childHistory, onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => ActivityLogPage(childId: p.id, childName: p.child?.fullName ?? p.displayName)))),
+                        ]),
+                      ],
                     ]),
                   ),
                 ),

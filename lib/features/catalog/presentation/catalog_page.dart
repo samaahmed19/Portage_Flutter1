@@ -8,17 +8,18 @@ import '../../../core/errors/error_text.dart';
 import '../../../core/errors/failure.dart';
 import '../../../core/session/session_cubit.dart';
 import '../../../core/share/file_open.dart';
-import '../../../core/share/file_saver.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/states.dart';
 import '../data/catalog_repository.dart';
-import 'activity_dialog.dart';
+import 'book_versions_sheet.dart';
 import 'catalog_labels.dart';
 import 'import_preview_page.dart';
 
-/// The Portage activities by domain. Everyone on staff browses; the platform owner adds, edits,
-/// deletes, imports (Excel / CSV / PDF) and exports, and chooses which domains enter the assessment.
+/// The Portage activities by domain, read-only for everyone. Phase 8: the book comes from the default
+/// portage.csv; the platform owner can import a new book (Excel / CSV / PDF) and restore the default or any
+/// earlier version. Activities are not added, edited or deleted one by one, and there is no export.
+/// Filters (domain, age stage, search) sit in a side panel on wide screens and above the list on phones.
 class CatalogPage extends StatefulWidget {
   const CatalogPage({super.key});
 
@@ -26,14 +27,15 @@ class CatalogPage extends StatefulWidget {
   State<CatalogPage> createState() => _CatalogPageState();
 }
 
-enum _Menu { import, exportCsv, exportXlsx, templateXlsx, templateCsv }
-
 class _CatalogPageState extends State<CatalogPage> {
   final _repo = sl<CatalogRepository>();
   final _search = TextEditingController();
   Timer? _debounce;
   List<PortageDomain> _domains = const [];
   String? _domainId;
+
+  /// Age stage filter: the stage's starting month, or null for every stage.
+  int? _stage;
   List<Activity>? _items;
   Failure? _error;
   bool _loading = true;
@@ -62,7 +64,7 @@ class _CatalogPageState extends State<CatalogPage> {
           _loading = false;
         }), (list) {
       _domains = list;
-      _domainId ??= list.where((x) => x.inAssessment && x.activities > 0).firstOrNull?.id ?? list.firstOrNull?.id;
+      if (!list.any((x) => x.id == _domainId)) _domainId = list.where((x) => x.activities > 0).firstOrNull?.id ?? list.firstOrNull?.id;
     });
     await _loadItems();
   }
@@ -75,6 +77,7 @@ class _CatalogPageState extends State<CatalogPage> {
       res.fold((f) => _error = f, (list) {
         _error = null;
         _items = list;
+        if (_stage != null && !list.any((a) => a.ageFromMonths == _stage)) _stage = null;
       });
     });
   }
@@ -84,156 +87,170 @@ class _CatalogPageState extends State<CatalogPage> {
     _debounce = Timer(const Duration(milliseconds: 300), _loadItems);
   }
 
-  Future<void> _add() async {
-    final a = await showActivityDialog(context, domains: _domains, domainId: _domainId);
-    if (a == null || !mounted) return;
-    final res = await _repo.create(a);
+  void _selectDomain(String id) {
+    setState(() {
+      _domainId = id;
+      _stage = null;
+    });
+    _loadItems();
+  }
+
+  Future<void> _import() async {
+    final l = context.l;
+    if (!fileOpenSupported) {
+      showMessage(context, l.importOnWebOnly);
+      return;
+    }
+    final file = await openFile(const ['xlsx', 'csv', 'pdf']);
+    if (file == null || !mounted) return;
+    final res = await _repo.preview(file.bytes, file.name);
     if (!mounted) return;
-    res.fold((f) => showMessage(context, errorText(context.l, f)), (_) {
-      showMessage(context, context.l.saved);
-      _load();
+    await res.fold((f) async => showMessage(context, errorText(l, f)), (preview) async {
+      final saved = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(builder: (_) => ImportPreviewPage(preview: preview, domains: _domains)),
+      );
+      if (saved == true) _load();
     });
   }
 
-  Future<void> _edit(Activity a) async {
-    final updated = await showActivityDialog(context, domains: _domains, initial: a);
-    if (updated == null || !mounted) return;
-    final res = await _repo.update(updated);
-    if (!mounted) return;
-    res.fold((f) => showMessage(context, errorText(context.l, f)), (_) => _loadItems());
+  Future<void> _versions() async {
+    final changed = await showBookVersions(context);
+    if (changed && mounted) _load();
   }
 
-  Future<void> _delete(Activity a) async {
+  /// Age stages of the loaded domain, in book order: (starting month, label).
+  List<(int, String)> _stages() {
     final l = context.l;
-    if (!await confirmDialog(context, title: l.deleteActivity, message: l.deleteActivityConfirm(a.itemNo), confirm: l.delete, danger: true)) return;
-    final res = await _repo.remove(a.id!);
-    if (!mounted) return;
-    res.fold((f) => showMessage(context, errorText(l, f)), (_) => _load());
-  }
-
-  Future<void> _menu(_Menu m) async {
-    final l = context.l;
-    switch (m) {
-      case _Menu.import:
-        if (!fileOpenSupported) {
-          showMessage(context, l.importOnWebOnly);
-          return;
-        }
-        final file = await openFile(const ['xlsx', 'csv', 'pdf']);
-        if (file == null || !mounted) return;
-        final res = await _repo.preview(file.bytes, file.name);
-        if (!mounted) return;
-        await res.fold((f) async => showMessage(context, errorText(l, f)), (preview) async {
-          final saved = await Navigator.of(context).push<bool>(
-            MaterialPageRoute(builder: (_) => ImportPreviewPage(preview: preview, domains: _domains)),
-          );
-          if (saved == true) _load();
-        });
-      case _Menu.exportCsv || _Menu.exportXlsx || _Menu.templateCsv || _Menu.templateXlsx:
-        final xlsx = m == _Menu.exportXlsx || m == _Menu.templateXlsx;
-        final template = m == _Menu.templateCsv || m == _Menu.templateXlsx;
-        final res = await _repo.exportFile(xlsx ? 'xlsx' : 'csv', template: template);
-        if (!mounted) return;
-        await res.fold((f) async => showMessage(context, errorText(l, f)), (bytes) async {
-          final name = '${template ? 'portage-activities-template' : 'portage-activities'}.${xlsx ? 'xlsx' : 'csv'}';
-          final where = await saveBytes(bytes, name, xlsx ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv');
-          if (mounted) showMessage(context, where == null ? l.actionFailed : l.savedTo(where));
-        });
+    final seen = <int, String>{};
+    for (final a in _items ?? const <Activity>[]) {
+      seen.putIfAbsent(a.ageFromMonths, () => [
+            ageRangeText(l, a.ageFromMonths, a.ageToMonths),
+            if ((a.ageLabel ?? '').isNotEmpty) '(${a.ageLabel})',
+          ].join(' '));
     }
-  }
-
-  Future<void> _toggleDomain(PortageDomain d) async {
-    final res = await _repo.setInAssessment(d.id, !d.inAssessment);
-    if (!mounted) return;
-    res.fold((f) => showMessage(context, errorText(context.l, f)), (_) => _load());
+    final keys = seen.keys.toList()..sort();
+    return [for (final k in keys) (k, seen[k]!)];
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final locale = Localizations.localeOf(context).languageCode;
-    final domain = _domains.where((d) => d.id == _domainId).firstOrNull;
-    return Scaffold(
-      floatingActionButton: _canManage ? FloatingActionButton.extended(onPressed: _add, icon: const Icon(Icons.add), label: Text(l.addActivity)) : null,
-      body: Column(children: [
-        const SectionHint(section: 'activities'),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
-          child: Row(children: [
-            Expanded(
-              child: AppTextField(controller: _search, label: l.searchActivities, prefixIcon: Icons.search, onChanged: _onSearch),
-            ),
-            if (_canManage)
-              PopupMenuButton<_Menu>(
-                tooltip: l.importExport,
-                icon: const Icon(Icons.import_export),
-                onSelected: _menu,
-                itemBuilder: (_) => [
-                  PopupMenuItem(value: _Menu.import, child: ListTile(leading: const Icon(Icons.upload_file), title: Text(l.importActivities))),
-                  PopupMenuItem(value: _Menu.exportXlsx, child: ListTile(leading: const Icon(Icons.table_view_outlined), title: Text(l.exportExcel))),
-                  PopupMenuItem(value: _Menu.exportCsv, child: ListTile(leading: const Icon(Icons.description_outlined), title: Text(l.exportCsv))),
-                  PopupMenuItem(value: _Menu.templateXlsx, child: ListTile(leading: const Icon(Icons.grid_on_outlined), title: Text(l.downloadTemplate))),
-                ],
-              )
-            else
-              PopupMenuButton<_Menu>(
-                tooltip: l.download,
-                icon: const Icon(Icons.download_outlined),
-                onSelected: _menu,
-                itemBuilder: (_) => [
-                  PopupMenuItem(value: _Menu.exportXlsx, child: Text(l.exportExcel)),
-                  PopupMenuItem(value: _Menu.exportCsv, child: Text(l.exportCsv)),
-                ],
-              ),
-          ]),
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(children: [
-            for (final d in _domains)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 8),
-                child: ChoiceChip(
-                  label: Text('${d.name(locale)} (${d.activities})'),
-                  avatar: d.inAssessment ? null : const Icon(Icons.block, size: 16),
-                  selected: d.id == _domainId,
-                  onSelected: (_) {
-                    setState(() => _domainId = d.id);
-                    _loadItems();
-                  },
-                ),
-              ),
-          ]),
-        ),
-        if (domain != null && (!domain.inAssessment || _canManage))
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Row(children: [
-              Expanded(
-                child: Text(domain.inAssessment ? l.domainInAssessment : l.domainNotInAssessment,
-                    style: Theme.of(context).textTheme.bodySmall),
-              ),
-              if (_canManage) Switch(value: domain.inAssessment, onChanged: (_) => _toggleDomain(domain)),
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final ownerBar = _canManage
+        ? Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Wrap(spacing: 8, runSpacing: 8, children: [
+              FilledButton.tonalIcon(onPressed: _versions, icon: const Icon(Icons.history_edu_outlined), label: Text(l.bookVersions)),
+              OutlinedButton.icon(onPressed: _import, icon: const Icon(Icons.upload_file), label: Text(l.importActivities)),
             ]),
-          ),
-        Expanded(child: _body()),
-      ]),
+          )
+        : const SizedBox.shrink();
+    if (wide) {
+      return Column(children: [
+        const SectionHint(section: 'activities'),
+        ownerBar,
+        Expanded(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(width: 300, child: _filterPanel(context)),
+            const VerticalDivider(width: 1),
+            Expanded(child: _body()),
+          ]),
+        ),
+      ]);
+    }
+    final locale = Localizations.localeOf(context).languageCode;
+    return Column(children: [
+      const SectionHint(section: 'activities'),
+      ownerBar,
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: AppTextField(controller: _search, label: l.searchActivities, prefixIcon: Icons.search, onChanged: _onSearch),
+      ),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Row(children: [
+          for (final d in _domains)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: ChoiceChip(
+                label: Text('${d.name(locale)} (${d.activities})'),
+                selected: d.id == _domainId,
+                onSelected: (_) => _selectDomain(d.id),
+              ),
+            ),
+        ]),
+      ),
+      Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: _stageDropdown(context)),
+      _notAssessedNote(context),
+      Expanded(child: _body()),
+    ]);
+  }
+
+  Widget _stageDropdown(BuildContext context) {
+    final l = context.l;
+    final stages = _stages();
+    return DropdownButtonFormField<int?>(
+      key: ValueKey('stage-$_domainId-${stages.length}'),
+      initialValue: _stage,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: l.ageStageFilter, isDense: true),
+      items: [
+        DropdownMenuItem<int?>(value: null, child: Text(l.allAgeStages)),
+        for (final s in stages) DropdownMenuItem<int?>(value: s.$1, child: Text(s.$2, overflow: TextOverflow.ellipsis)),
+      ],
+      onChanged: (v) => setState(() => _stage = v),
     );
   }
 
+  /// The domain is in the book but not part of the assessment (kept as it is until the supervisor decides).
+  Widget _notAssessedNote(BuildContext context) {
+    final domain = _domains.where((d) => d.id == _domainId).firstOrNull;
+    if (domain == null || domain.inAssessment) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Text(context.l.domainNotInAssessment, style: Theme.of(context).textTheme.bodySmall),
+    );
+  }
+
+  Widget _filterPanel(BuildContext context) {
+    final l = context.l;
+    final t = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 12, 24), children: [
+      AppTextField(controller: _search, label: l.searchActivities, prefixIcon: Icons.search, onChanged: _onSearch),
+      const SizedBox(height: 16),
+      Text(l.catalogDomains, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 4),
+      for (final d in _domains)
+        ListTile(
+          dense: true,
+          contentPadding: const EdgeInsetsDirectional.only(start: 8, end: 4),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          selected: d.id == _domainId,
+          selectedTileColor: t.colorScheme.secondaryContainer,
+          title: Text(d.name(locale)),
+          trailing: Text('${d.activities}'),
+          onTap: () => _selectDomain(d.id),
+        ),
+      const SizedBox(height: 16),
+      _stageDropdown(context),
+      _notAssessedNote(context),
+    ]);
+  }
+
   Widget _body() {
+    final l = context.l;
     if (_loading && _items == null) return const LoadingView();
     if (_error != null && _items == null) return ErrorView(failure: _error!, onRetry: _load);
-    final items = _items ?? const <Activity>[];
+    final items = (_items ?? const <Activity>[]).where((a) => _stage == null || a.ageFromMonths == _stage).toList();
     if (items.isEmpty) {
+      final searching = _search.text.isNotEmpty || _stage != null;
       return EmptyView(
         icon: Icons.extension_outlined,
-        title: _search.text.isEmpty ? context.l.noActivitiesYet : context.l.noResults,
-        message: _search.text.isEmpty ? (_canManage ? context.l.noActivitiesYetOwner : context.l.noActivitiesYetStaff) : null,
-        action: _canManage && _search.text.isEmpty
-            ? FilledButton.icon(onPressed: () => _menu(_Menu.import), icon: const Icon(Icons.upload_file), label: Text(context.l.importActivities))
-            : null,
+        title: searching ? l.noResults : l.noActivitiesYet,
+        message: searching ? null : (_canManage ? l.noActivitiesYetOwner : l.noActivitiesYetStaff),
+        action: _canManage && !searching ? FilledButton.icon(onPressed: _versions, icon: const Icon(Icons.restore), label: Text(l.restoreDefaultBook)) : null,
       );
     }
     // Group by age stage.
@@ -241,20 +258,21 @@ class _CatalogPageState extends State<CatalogPage> {
     for (final a in items) {
       groups.putIfAbsent('${a.ageFromMonths}-${a.ageToMonths}|${a.ageLabel ?? ''}', () => []).add(a);
     }
+    final t = Theme.of(context);
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
           for (final g in groups.entries) ...[
             Padding(
               padding: const EdgeInsets.only(top: 12, bottom: 6),
               child: Text(
                 [
-                  ageRangeText(context.l, g.value.first.ageFromMonths, g.value.first.ageToMonths),
+                  ageRangeText(l, g.value.first.ageFromMonths, g.value.first.ageToMonths),
                   if ((g.value.first.ageLabel ?? '').isNotEmpty) '(${g.value.first.ageLabel})',
                 ].join(' '),
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.primary),
+                style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.primary),
               ),
             ),
             for (final a in g.value)
@@ -264,15 +282,6 @@ class _CatalogPageState extends State<CatalogPage> {
                   leading: CircleAvatar(radius: 16, child: Text('${a.itemNo}', style: const TextStyle(fontSize: 12))),
                   title: Text(a.textAr),
                   subtitle: (a.notes ?? '').isEmpty ? null : Text(a.notes!),
-                  trailing: _canManage
-                      ? PopupMenuButton<int>(
-                          onSelected: (v) => v == 0 ? _edit(a) : _delete(a),
-                          itemBuilder: (_) => [
-                            PopupMenuItem(value: 0, child: Text(context.l.edit)),
-                            PopupMenuItem(value: 1, child: Text(context.l.delete)),
-                          ],
-                        )
-                      : null,
                 ),
               ),
           ],

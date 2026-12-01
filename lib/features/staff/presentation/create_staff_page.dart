@@ -9,6 +9,7 @@ import '../../../core/widgets/credentials_card.dart';
 import '../../../core/widgets/form_stepper.dart';
 import '../../../core/widgets/password_field.dart';
 import '../../../core/widgets/states.dart';
+import '../../../core/utils/username_input.dart';
 import '../data/staff_repository.dart';
 
 /// Add a specialist: name and contacts → sign-in (username/password optional, generated when empty).
@@ -135,6 +136,7 @@ class _CreateStaffPageState extends State<CreateStaffPage> {
                 label: l.username,
                 optionalMark: l.optional,
                 forceLtr: true,
+                inputFormatters: const [UsernameInputFormatter()],
                 validator: (v) => (v ?? '').trim().isEmpty || RegExp(r'^[a-z0-9][a-z0-9._-]{2,39}$').hasMatch(v!.trim().toLowerCase()) ? null : l.invalidUsername,
               ),
               const SizedBox(height: 12),

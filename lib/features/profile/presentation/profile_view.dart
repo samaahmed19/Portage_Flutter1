@@ -46,10 +46,13 @@ String roleLabel(AppLocalizations l, String role, {bool isAdmin = false, bool is
 
 /// A full profile (child or staff) in one shareable card: edit / copy / screenshot / download / send / print.
 class ProfileCard extends StatelessWidget {
-  const ProfileCard({super.key, required this.profile, this.onEdit});
+  const ProfileCard({super.key, required this.profile, this.onEdit, this.actions = const {ShareAction.screenshot, ShareAction.download, ShareAction.print}});
 
   final Profile profile;
   final VoidCallback? onEdit;
+
+  /// Phase 8: no copy or send under a profile; a specialist's card keeps download only.
+  final Set<ShareAction> actions;
 
   String _text(AppLocalizations l) {
     final p = profile;
@@ -82,6 +85,7 @@ class ProfileCard extends StatelessWidget {
       shareText: _text(l),
       fileName: 'profile-${p.username}',
       onEdit: onEdit,
+      actions: actions,
       child: Card(
         child: Padding(
           padding: const EdgeInsets.all(16),

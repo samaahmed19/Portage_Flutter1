@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#3557C9"/><g transform="translate(51.2 51.2) scale(0.8)">
+  <!-- Trisomy app icon: three friendly circles (one each for the child, the family and the specialist) on the
+       awareness blue, with the sun yellow, coral and mint of the app palette. Source for every PNG icon. -->
+  <rect width="512" height="512" rx="0" fill="#3557C9"/>
+  <circle cx="186" cy="316" r="92" fill="#F27A5E"/>
+  <circle cx="326" cy="316" r="92" fill="#4FBFA8"/>
+  <circle cx="256" cy="192" r="92" fill="#F5B82E"/>
+  <circle cx="228" cy="186" r="11" fill="#1F2A55"/>
+  <circle cx="284" cy="186" r="11" fill="#1F2A55"/>
+  <path d="M224 222 Q256 250 288 222" fill="none" stroke="#1F2A55" stroke-width="10" stroke-linecap="round"/>
+  <path d="M396 92 l9 22 22 9 -22 9 -9 22 -9 -22 -22 -9 22 -9z" fill="#FFFFFF"/>
+</g></svg>

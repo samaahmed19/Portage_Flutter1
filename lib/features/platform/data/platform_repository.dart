@@ -90,10 +90,63 @@ class PlatformAccount {
   }
 }
 
+/// Phase 8: the owner's overview: platform totals and one row per center. No child names or records.
+class PlatformOverview {
+  const PlatformOverview({required this.totals, required this.centers});
+
+  final Map<String, int> totals;
+  final List<CenterActivity> centers;
+
+  int total(String k) => totals[k] ?? 0;
+
+  factory PlatformOverview.fromJson(Map<String, dynamic> j) => PlatformOverview(
+        totals: (j['totals'] as Map<String, dynamic>? ?? const {}).map((k, v) => MapEntry(k, intOf(v))),
+        centers: listOf(j['centers']).map(CenterActivity.fromJson).toList(),
+      );
+}
+
+class CenterActivity {
+  const CenterActivity({
+    required this.id,
+    required this.name,
+    required this.code,
+    required this.status,
+    required this.staffCount,
+    required this.childrenCount,
+    required this.active30d,
+    this.lastSignInAt,
+  });
+
+  final String id;
+  final String name;
+  final String code;
+  final String status;
+  final int staffCount;
+  final int childrenCount;
+  final int active30d;
+  final DateTime? lastSignInAt;
+
+  bool get active => status == 'active';
+
+  factory CenterActivity.fromJson(Map<String, dynamic> j) => CenterActivity(
+        id: str(j['id']),
+        name: str(j['name']),
+        code: str(j['code']),
+        status: str(j['status']),
+        staffCount: intOf(j['staffCount']),
+        childrenCount: intOf(j['childrenCount']),
+        active30d: intOf(j['active30d']),
+        lastSignInAt: dateOf(j['lastSignInAt']),
+      );
+}
+
 class PlatformRepository {
   PlatformRepository(this._api);
 
   final ApiClient _api;
+
+  Future<Either<Failure, PlatformOverview>> overview() async =>
+      (await _api.get('/platform/overview')).map((d) => PlatformOverview.fromJson(d as Map<String, dynamic>));
 
   Future<Either<Failure, List<CenterInfo>>> centers() async =>
       (await _api.get('/platform/centers')).map((d) => (d as List).cast<Map<String, dynamic>>().map(CenterInfo.fromJson).toList());
@@ -136,10 +189,6 @@ class PlatformRepository {
   Future<Either<Failure, List<PlatformAccount>>> accounts({String? centerId, String? role, String? q}) async =>
       (await _api.get('/platform/accounts', query: {'centerId': centerId, 'role': role, 'q': q}))
           .map((d) => (d as List).cast<Map<String, dynamic>>().map(PlatformAccount.fromJson).toList());
-
-  Future<Either<Failure, void>> move(String id, {required String centerId, String? specialistId}) async =>
-      (await _api.patch('/platform/accounts/$id/move', {'centerId': centerId, if (specialistId != null) 'specialistId': specialistId}))
-          .map((_) {});
 
   Future<Either<Failure, void>> setStatus(String id, bool active) async =>
       (await _api.patch('/platform/accounts/$id/status', {'status': active ? 'active' : 'disabled'})).map((_) {});

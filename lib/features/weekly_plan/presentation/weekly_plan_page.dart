@@ -155,13 +155,13 @@ class _WeeklyPlanFollowUpState extends State<WeeklyPlanFollowUp> {
     final p = _plan;
     final repo = sl<WeeklyPlanRepository>();
     final guardian = me != null && me.isChild && me.canEdit && me.id == p.childId && p.active;
-    final staff = me != null && (me.isStaff || me.isPlatform) && me.canEdit;
+    final staff = me != null && me.isStaff && me.canEdit;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (guardian) ...[ExplainNote(text: l.planGuardianHint, icon: Icons.home_outlined), const SizedBox(height: 12)],
       if (me != null && me.isChild && !p.active) ...[ExplainNote(text: l.planReplacedNote), const SizedBox(height: 12)],
       if (staff) ...[ExplainNote(text: l.planRetestHint, icon: Icons.fact_check_outlined), const SizedBox(height: 12)],
-      PlanProgressCard(progress: p.progress),
-      const SizedBox(height: 12),
+      // Phase 8: the family sees the plan first and the follow-up numbers under it; staff keep the numbers on top.
+      if (!(me?.isChild ?? false)) ...[PlanProgressCard(progress: p.progress), const SizedBox(height: 12)],
       if (_error != null) ...[FormErrorBar(message: _error), const SizedBox(height: 8)],
       WeeklyPlanCard(
         plan: p,
@@ -169,6 +169,7 @@ class _WeeklyPlanFollowUpState extends State<WeeklyPlanFollowUp> {
         onHome: guardian ? (item, value) => _change(item, () => repo.markHome(p.id, item.id, value)) : null,
         onCheck: staff ? (item, value) => _change(item, () => repo.check(p.id, item.id, value)) : null,
       ),
+      if (me?.isChild ?? false) ...[const SizedBox(height: 12), PlanProgressCard(progress: p.progress)],
     ]);
   }
 }
@@ -248,7 +249,10 @@ class WeeklyPlanCard extends StatelessWidget {
         for (final d in plan.domains) ...[
           '',
           d.name(locale),
-          for (final i in d.items) '${i.itemNo}. ${i.textAr} (${_homeText(context, i)}${i.mastered ? ' · ${l.masteredLabel}' : ''})',
+          for (final i in d.items) ...[
+            '${i.itemNo}. ${i.textAr} (${_homeText(context, i)}${i.mastered ? ' · ${l.masteredLabel}' : ''})',
+            if ((i.explanation ?? '').isNotEmpty) '   ${l.howToPractise}: ${i.explanation}',
+          ],
         ],
         if ((plan.notes ?? '').isNotEmpty) ...['', '${l.planNotes}: ${plan.notes}'],
       ].join('\n'),
@@ -307,6 +311,24 @@ class _PlanItemRow extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(item.textAr, style: t.textTheme.bodyLarge),
+            // Phase 8: every activity sent home carries how to practise it.
+            if ((item.explanation ?? '').isNotEmpty)
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(color: s.secondaryContainer.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(10)),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(Icons.lightbulb_outline, size: 18, color: s.onSecondaryContainer),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text.rich(TextSpan(children: [
+                      TextSpan(text: '${l.howToPractise}: ', style: const TextStyle(fontWeight: FontWeight.w600)),
+                      TextSpan(text: item.explanation),
+                    ]), style: t.textTheme.bodyMedium?.copyWith(color: s.onSecondaryContainer)),
+                  ),
+                ]),
+              ),
             const SizedBox(height: 6),
             Wrap(spacing: 6, runSpacing: 6, children: [
               HomeStatusBadge(status: item.homeStatus),

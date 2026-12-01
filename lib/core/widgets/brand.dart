@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
 import '../utils/l10n_ext.dart';
 
-/// The Smart Portage mark: drawn in code (no image files), two figures holding hands inside a soft circle.
+/// The Trisomy mark, drawn in code (no image files) like the app icon: a smiling sun-yellow circle resting on
+/// coral and mint circles (the child, the family and the specialist), inside a soft primary circle.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 72});
 
@@ -10,42 +12,40 @@ class BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ExcludeSemantics(
-      child: CustomPaint(size: Size.square(size), painter: _MarkPainter(scheme.primary, scheme.secondary, scheme.primaryContainer)),
-    );
+    return ExcludeSemantics(child: CustomPaint(size: Size.square(size), painter: _MarkPainter(Theme.of(context).colorScheme.primary)));
   }
 }
 
 class _MarkPainter extends CustomPainter {
-  _MarkPainter(this.primary, this.accent, this.bg);
+  _MarkPainter(this.bg);
 
-  final Color primary;
-  final Color accent;
   final Color bg;
 
   @override
   void paint(Canvas canvas, Size s) {
     final w = s.width;
     canvas.drawCircle(Offset(w / 2, w / 2), w / 2, Paint()..color = bg);
-    final big = Paint()..color = primary;
-    final small = Paint()..color = accent;
-    // adult
-    canvas.drawCircle(Offset(w * .38, w * .32), w * .09, big);
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(w * .29, w * .44, w * .18, w * .32), Radius.circular(w * .08)), big);
-    // child
-    canvas.drawCircle(Offset(w * .64, w * .46), w * .07, small);
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(w * .57, w * .55, w * .14, w * .21), Radius.circular(w * .06)), small);
-    // joined hands
-    final arm = Paint()
-      ..color = primary
-      ..strokeWidth = w * .035
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(w * .46, w * .55), Offset(w * .58, w * .6), arm);
+    final r = w * .17;
+    canvas.drawCircle(Offset(w * .37, w * .6), r, Paint()..color = AppColors.coral);
+    canvas.drawCircle(Offset(w * .63, w * .6), r, Paint()..color = AppColors.sage);
+    canvas.drawCircle(Offset(w * .5, w * .38), r, Paint()..color = AppColors.accent);
+    final ink = Paint()..color = AppColors.ink;
+    canvas.drawCircle(Offset(w * .45, w * .36), w * .022, ink);
+    canvas.drawCircle(Offset(w * .55, w * .36), w * .022, ink);
+    final smile = Path()
+      ..moveTo(w * .44, w * .42)
+      ..quadraticBezierTo(w * .5, w * .47, w * .56, w * .42);
+    canvas.drawPath(
+        smile,
+        Paint()
+          ..color = AppColors.ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = w * .02
+          ..strokeCap = StrokeCap.round);
   }
 
   @override
-  bool shouldRepaint(covariant _MarkPainter old) => old.primary != primary || old.accent != accent;
+  bool shouldRepaint(covariant _MarkPainter old) => old.bg != bg;
 }
 
 class BrandHeader extends StatelessWidget {
