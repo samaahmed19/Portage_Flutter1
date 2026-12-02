@@ -4,11 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/session/session_cubit.dart';
 import '../../../core/state/load_cubit.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/section_hint.dart';
 import '../../../core/widgets/dashboard_widgets.dart';
+import '../../../core/widgets/playful.dart';
 import '../../../core/widgets/states.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../children/presentation/child_details_page.dart';
@@ -63,17 +65,22 @@ class _DashboardPageState extends State<DashboardPage> {
               final editable = sl<SessionCubit>().state.me?.canEdit ?? false;
               return ListView(padding: EdgeInsets.fromLTRB(16 + side, 4, 16 + side, 24), children: [
                 const SectionHint(section: 'dashboard', padding: EdgeInsets.only(top: 8, bottom: 8)),
-                Row(children: [
-                  Expanded(child: Text(l.dashMine, style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700))),
-                  if (d.children.isNotEmpty)
-                    Text(l.dashChildrenCount(d.children.length), style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-                ]),
-                const SizedBox(height: 12),
+                PortalHero(
+                  critter: Critter.bunny,
+                  title: l.heroStaffHello(sl<SessionCubit>().state.me?.displayName ?? ''),
+                  subtitle: d.children.isEmpty ? l.dashMine : '${l.dashMine} · ${l.dashChildrenCount(d.children.length)}',
+                  color: AppColors.sea,
+                ),
+                const SizedBox(height: 16),
                 if (d.children.isEmpty)
                   EmptyView(icon: Icons.child_care_outlined, title: l.dashNoChildren, message: l.dashNoChildrenHint)
                 else
                   CardGrid(minWidth: 280, maxColumns: 4, children: [
-                    for (final k in d.children) _ChildCard(child: k, onTap: () => _open(ChildDetailsPage(childId: k.id))),
+                    for (final (i, k) in d.children.indexed)
+                      Entrance(
+                        delay: Duration(milliseconds: 60 * (i < 8 ? i : 8)),
+                        child: Squish(child: _ChildCard(child: k, onTap: () => _open(ChildDetailsPage(childId: k.id)))),
+                      ),
                   ]),
                 const SizedBox(height: 16),
                 CardGrid(minWidth: 340, maxColumns: 2, children: [
@@ -139,9 +146,13 @@ class _ChildCard extends StatelessWidget {
     final (label, bg, fg) = assessmentStatusStyle(l, t.colorScheme, k.assessmentStatus);
     final tr = k.training;
     final progress = tr == null || tr.total == 0 ? null : (tr.homeDone / tr.total).clamp(0, 1).toDouble();
+    // A soft glow in the colour of the child's state (neon on dark, a tint on light).
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
+      elevation: 6,
+      shadowColor: bg.withValues(alpha: 0.9),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: bg, width: 2)),
       child: InkWell(
         onTap: onTap,
         child: Padding(

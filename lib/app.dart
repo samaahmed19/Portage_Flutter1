@@ -21,10 +21,16 @@ class PortageApp extends StatefulWidget {
 class _PortageAppState extends State<PortageApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
 
+  /// Phase 8: the animated splash stays at least this long, so it is seen even when the session restores fast.
+  bool _splashShown = false;
+
   @override
   void initState() {
     super.initState();
     sl<SessionCubit>().restore();
+    Future<void>.delayed(const Duration(milliseconds: 2200), () {
+      if (mounted) setState(() => _splashShown = true);
+    });
   }
 
   @override
@@ -48,11 +54,21 @@ class _PortageAppState extends State<PortageApp> {
           themeMode: state.themeMode,
           // Enter / Esc everywhere (from CS Gawda), above the Navigator.
           builder: (context, child) => KeyboardScope(navigatorKey: _navigatorKey, child: FocusKeeper(child: child ?? const SizedBox.shrink())),
-          home: switch (state.status) {
-            SessionStatus.unknown => const SplashPage(),
-            SessionStatus.signedOut => const LoginPage(),
-            SessionStatus.signedIn => const AppShell(),
-          },
+          // Splash → sign-in → app cross-fade with a slight zoom.
+          home: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 600),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, a) => FadeTransition(
+              opacity: a,
+              child: ScaleTransition(scale: Tween<double>(begin: 0.96, end: 1).animate(a), child: child),
+            ),
+            child: switch (_splashShown ? state.status : SessionStatus.unknown) {
+              SessionStatus.unknown => const SplashPage(key: ValueKey('splash')),
+              SessionStatus.signedOut => const LoginPage(key: ValueKey('login')),
+              SessionStatus.signedIn => const AppShell(key: ValueKey('app')),
+            },
+          ),
         ),
       ),
     );

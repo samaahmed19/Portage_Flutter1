@@ -5,7 +5,8 @@ import '../../core/session/session_cubit.dart';
 import '../../core/widgets/section_hint.dart';
 import '../../core/utils/l10n_ext.dart';
 import '../../core/widgets/info_rows.dart';
-import '../../core/widgets/joy.dart';
+import '../../core/widgets/playful.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/widgets/states.dart';
 import '../cycles/presentation/child_cycle_card.dart';
 import '../weekly_plan/presentation/weekly_plan_page.dart';
@@ -28,22 +29,7 @@ class ChildHomePage extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-              decoration: BoxDecoration(color: s.primaryContainer, borderRadius: BorderRadius.circular(24)),
-              child: Row(children: [
-                const HappyBear(mood: BearMood.wave, t: 0.5, size: 72),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(l.welcomeChild(me.displayName),
-                        style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: s.onPrimaryContainer)),
-                    const SizedBox(height: 4),
-                    Text(l.childHomeCheer, style: t.textTheme.bodyMedium?.copyWith(color: s.onPrimaryContainer)),
-                  ]),
-                ),
-              ]),
-            ),
+            PortalHero(critter: Critter.bear, title: l.welcomeChild(me.displayName), subtitle: l.childHomeCheer, color: AppColors.accent),
             const SectionHint(section: 'home', padding: EdgeInsets.only(top: 8)),
             const SizedBox(height: 12),
             if (me.usesDefaultPassword) ...[ExplainNote(text: l.defaultPasswordWarning, icon: Icons.warning_amber_outlined), const SizedBox(height: 12)],

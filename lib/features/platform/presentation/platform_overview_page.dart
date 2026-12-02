@@ -3,9 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/locator.dart';
 import '../../../core/state/load_cubit.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/dashboard_widgets.dart';
+import '../../../core/widgets/playful.dart';
 import '../../../core/widgets/states.dart';
 import '../data/platform_repository.dart';
 
@@ -42,10 +44,8 @@ class _PlatformOverviewPageState extends State<PlatformOverviewPage> {
               const maxW = 1280.0;
               final side = c.maxWidth > maxW ? (c.maxWidth - maxW) / 2 : 0.0;
               return ListView(padding: EdgeInsets.fromLTRB(16 + side, 12, 16 + side, 24), children: [
-                Text(l.ownerOverview, style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                Text(l.ownerOverviewHint, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-                const SizedBox(height: 12),
+                PortalHero(critter: Critter.owl, title: l.ownerOverview, subtitle: l.ownerOverviewHint, color: AppColors.lilac),
+                const SizedBox(height: 16),
                 KpiStrip(tiles: [
                   KpiTile(icon: Icons.apartment_outlined, label: l.navCenters, value: '${o.total('centers')}', sub: l.ownerActiveCenters(o.total('centersActive'))),
                   KpiTile(icon: Icons.admin_panel_settings_outlined, label: l.ownerAdmins, value: '${o.total('admins')}'),

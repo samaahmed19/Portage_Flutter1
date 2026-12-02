@@ -29,6 +29,16 @@ class AppColors {
   /// Dark ink for faces drawn on the bright brand colours.
   static Color get ink => const Color(0xFF1F2A55);
 
+  /// Cartoon characters of the portals (phase 8): the owl (owner), the bunny (staff); the bear keeps its own fur.
+  static Color get owlBody => const Color(0xFF7B63D6);
+  static Color get owlBelly => const Color(0xFFE9E2FF);
+  static Color get bunnyFur => const Color(0xFFFFFFFF);
+  static Color get bunnyShade => const Color(0xFFE3E8F7);
+  static Color get blush => const Color(0xFFFF9AA8);
+
+  /// Neon glow colours, strongest first (used with blur, never as flat fills of large areas).
+  static List<Color> get neon => [const Color(0xFF4D7CFF), const Color(0xFFFFC93C), const Color(0xFFFF6FA3), const Color(0xFF3FE0C5), const Color(0xFFB18CFF)];
+
   /// Celebration confetti, in brand colours.
   static List<Color> get confetti => [primary, accent, coral, sage, sea, lilac];
 

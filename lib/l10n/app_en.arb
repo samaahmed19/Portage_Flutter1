@@ -1330,5 +1330,13 @@
   "childHomeCheer": "Little steps every day. Here is this week's play at home.",
   "childFollowUp": "Follow-up",
   "actAssessmentStageSkipped": "Skipped an age stage in an assessment",
-  "actCatalogRestored": "Restored a version of the activities book"
+  "actCatalogRestored": "Restored a version of the activities book",
+  "heroStaffHello": "Hi, {name}!",
+  "@heroStaffHello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

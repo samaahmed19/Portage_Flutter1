@@ -625,4 +625,5 @@ S = {
     'childFollowUp': ('Follow-up', 'المتابعة'),
     'actAssessmentStageSkipped': ('Skipped an age stage in an assessment', 'تخطّى مرحلة عمرية في تقييم'),
     'actCatalogRestored': ('Restored a version of the activities book', 'رجّع نسخة من كتاب الأنشطة'),
+    'heroStaffHello': ('Hi, {name}!', 'أهلًا يا {name}!'),
 }

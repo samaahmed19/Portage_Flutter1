@@ -684,5 +684,6 @@
   "childHomeCheer": "خطوات صغيرة كل يوم. ده لعب الأسبوع ده في البيت.",
   "childFollowUp": "المتابعة",
   "actAssessmentStageSkipped": "تخطّى مرحلة عمرية في تقييم",
-  "actCatalogRestored": "رجّع نسخة من كتاب الأنشطة"
+  "actCatalogRestored": "رجّع نسخة من كتاب الأنشطة",
+  "heroStaffHello": "أهلًا يا {name}!"
 }
