@@ -14,6 +14,7 @@ import '../../../core/widgets/celebration.dart';
 import '../../../core/widgets/joy.dart';
 import '../../../core/widgets/info_rows.dart';
 import '../../../core/widgets/states.dart';
+import '../../games/presentation/plan_games_card.dart';
 import '../data/weekly_plan_repository.dart';
 import 'plan_badges.dart';
 
@@ -169,6 +170,8 @@ class _WeeklyPlanFollowUpState extends State<WeeklyPlanFollowUp> {
         onHome: guardian ? (item, value) => _change(item, () => repo.markHome(p.id, item.id, value)) : null,
         onCheck: staff ? (item, value) => _change(item, () => repo.check(p.id, item.id, value)) : null,
       ),
+      // Phase 9: AI-written language games (staff review and approve; the family plays approved ones).
+      if (p.active) PlanGamesCard(key: ValueKey('games-${p.id}'), plan: p),
       if (me?.isChild ?? false) ...[const SizedBox(height: 12), PlanProgressCard(progress: p.progress)],
     ]);
   }

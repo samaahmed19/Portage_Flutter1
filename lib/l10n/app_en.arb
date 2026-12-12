@@ -1338,5 +1338,132 @@
         "type": "String"
       }
     }
-  }
+  },
+  "gamesTitle": "Interactive language games",
+  "gamesForHome": "Games for this week",
+  "gamesStaffHint": "The AI writes a draft game for a language activity. Nothing reaches the child until you review and approve it. The child's name and details are never sent.",
+  "gamesAiOff": "AI games are off on this server.",
+  "gameNone": "No game yet",
+  "gameMake": "Make a game",
+  "gameGenerate": "Write the game",
+  "gameReview": "Review",
+  "gameOpen": "Open",
+  "gameDraft": "Draft, waiting for your approval",
+  "gameApproved": "Approved, the child can play",
+  "gamePlayedTimes": "Played {count} times",
+  "@gamePlayedTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameBest": "best {rightN} of {total}",
+  "@gameBest": {
+    "placeholders": {
+      "rightN": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNote": "Note for the AI (optional)",
+  "gameNoteHint": "e.g. use animals and transport",
+  "gameNotePrivacy": "Do not write the child's name or details; numbers and emails are removed.",
+  "gameTypeChoice": "Pick the picture",
+  "gameTypeStory": "Story and questions",
+  "gameTypeSequence": "Put in order",
+  "gameTypeFollow": "Follow the steps",
+  "gameTypeSayIt": "Say it",
+  "gameTypeYesNo": "Yes or no",
+  "gameDraftNote": "Read every sentence and try the game. Fix any word, write a new one, or approve it so the child can play.",
+  "gameApprovedNote": "The child can play this game. Editing it hides it again until you approve it.",
+  "gameForActivity": "Activity",
+  "gameType": "Game",
+  "gameStatus": "Status",
+  "gameSource": "Written by",
+  "gameEditedByStaff": "edited by staff",
+  "gamePlays": "Plays",
+  "gameContent": "Everything in the game",
+  "gameParentTip": "Tip for the parent",
+  "gameTry": "Try it",
+  "gameEditText": "Edit the words",
+  "gameEditHint": "Pictures, order and answers stay as they are; only the words change. The game is checked again when you save.",
+  "gameRegenerate": "Write a new one",
+  "gameRemove": "Remove the game",
+  "gameRemoveConfirm": "Remove this game from the plan? Its plays stay in the record.",
+  "gameApprove": "Approve for the child",
+  "gameApprovedMsg": "Approved: the child can play it now",
+  "gamePreview": "Trying the game",
+  "gameStart": "Start",
+  "gameNext": "Next",
+  "gameReadAloud": "Read aloud",
+  "gameWellDone": "Well done!",
+  "gameTryAgain": "Try again, you can do it",
+  "gameAllRight": "All right! Amazing!",
+  "gameNotSaved": "The play was not saved; check the connection",
+  "gameSayItHint": "Ask the question and listen to the answer",
+  "gameShowExample": "Show an example answer",
+  "gameSaidIt": "Said it",
+  "gameNeedsHelp": "Needs help",
+  "gameYes": "Yes",
+  "gameNo": "No",
+  "gameFinished": "Game finished!",
+  "gameScore": "{rightN} of {total} right on the first try",
+  "@gameScore": {
+    "placeholders": {
+      "rightN": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNotMastery": "The specialist checks the skill in the next session.",
+  "gamePlayAgain": "Play again",
+  "gameClose": "Done",
+  "gamePlay": "Play",
+  "gameFieldTitle": "Title",
+  "gameFieldIntro": "Opening sentence",
+  "gameFieldQuestion": "Question",
+  "gameFieldAnswer": "Answer",
+  "gameFieldSentence": "Sentence",
+  "gameFieldExample": "Example answer",
+  "gameFieldStep": "Step {stepN}",
+  "@gameFieldStep": {
+    "placeholders": {
+      "stepN": {
+        "type": "int"
+      }
+    }
+  },
+  "gameFieldOption": "Choice {optionN}",
+  "@gameFieldOption": {
+    "placeholders": {
+      "optionN": {
+        "type": "int"
+      }
+    }
+  },
+  "notifGameReady": "A new language game is ready to play",
+  "notifGamesReady": "{count} new language games are ready",
+  "@notifGamesReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "actGameGenerated": "Made a language game with AI",
+  "actGameEdited": "Edited a language game",
+  "actGameApproved": "Approved a language game",
+  "actGameArchived": "Removed a language game",
+  "errAiUnavailable": "The AI service is not available right now. Try again later.",
+  "errAiRefused": "The AI could not write this game. Try another note.",
+  "errAiLimit": "The center reached today's limit of new games.",
+  "errGameNotEligible": "This activity has no interactive game.",
+  "errGameInvalid": "The game did not pass the checks. Write a new one or fix the words."
 }

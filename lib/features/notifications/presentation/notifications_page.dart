@@ -27,6 +27,8 @@ String notificationText(BuildContext context, AppLocalizations l, AppNotificatio
       return l.notifSessionMoved(int.tryParse('${d['sessionNo']}') ?? 0, '${formatDay(context, at)} ${formatTime(at)}');
     case 'session_cancelled':
       return l.notifSessionCancelled(int.tryParse('${d['sessionNo']}') ?? 0);
+    case 'game_ready':
+      return n.count > 1 ? l.notifGamesReady(n.count) : l.notifGameReady;
     default:
       return n.kind;
   }
@@ -38,6 +40,7 @@ IconData notificationIcon(String kind) => switch (kind) {
       'item_mastered' => Icons.verified_outlined,
       'session_moved' => Icons.edit_calendar_outlined,
       'session_cancelled' => Icons.event_busy_outlined,
+      'game_ready' => Icons.sports_esports_outlined,
       _ => Icons.notifications_outlined,
     };
 
