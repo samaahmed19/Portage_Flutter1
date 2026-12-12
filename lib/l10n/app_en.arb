@@ -1465,5 +1465,83 @@
   "errAiRefused": "The AI could not write this game. Try another note.",
   "errAiLimit": "The center reached today's limit of new games.",
   "errGameNotEligible": "This activity has no interactive game.",
-  "errGameInvalid": "The game did not pass the checks. Write a new one or fix the words."
+  "errGameInvalid": "The game did not pass the checks. Write a new one or fix the words.",
+  "guidesTitle": "How-to guides for the activities",
+  "guidesHint": "The AI writes a step-by-step guide for every activity from birth to three years. Each center reviews and approves them; families see approved guides only. No child data is sent.",
+  "guidesCounts": "{withN} of {total} written, {approvedN} approved by your center",
+  "@guidesCounts": {
+    "placeholders": {
+      "withN": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "approvedN": {
+        "type": "int"
+      }
+    }
+  },
+  "guidesProgress": "Writing: {doneN} of {total}",
+  "@guidesProgress": {
+    "placeholders": {
+      "doneN": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "guidesFailed": "{failedN} could not be written; run it again later",
+  "@guidesFailed": {
+    "placeholders": {
+      "failedN": {
+        "type": "int"
+      }
+    }
+  },
+  "guidesGenerateAll": "Write the missing guides",
+  "guidesGenerateDomain": "Write this domain's missing guides",
+  "guidesStop": "Stop",
+  "guideHowTo": "How to do it",
+  "guideNone": "No guide yet",
+  "guideWrite": "Write a guide",
+  "guideDraft": "Draft, needs your review",
+  "guideApproved": "Approved for your families",
+  "guideApprovedEdited": "Approved with your edits",
+  "guideNewerDraft": "a newer draft is available",
+  "guideReviewNote": "Written by AI. Read it as a specialist before approving: families will follow it at home.",
+  "guideSource": "Written by {model}",
+  "@guideSource": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "guideApprove": "Approve",
+  "guideApprovedMsg": "Approved for your center",
+  "guideEdit": "Edit",
+  "guideRewrite": "Write again",
+  "guideWithdraw": "Withdraw approval",
+  "guideWithdrawConfirm": "Families will stop seeing this guide until it is approved again.",
+  "guideSaveApprove": "Save and approve",
+  "guideGoal": "Goal",
+  "guideMaterials": "You need",
+  "guideSteps": "Steps",
+  "guideEasier": "If it is hard",
+  "guideHarder": "When it is easy",
+  "guideSuccess": "You will know it worked when",
+  "guideSafety": "Safety",
+  "guideSummary": "Summary for the weekly plan",
+  "guideOnePerLine": "One per line",
+  "guideStepsHelp": "3 to 6 steps, one per line",
+  "guideSummaryHelp": "At most 25 words; it fills the activity's explanation in new plans",
+  "actGuidesStarted": "Started writing activity guides",
+  "actGuideRegenerated": "Rewrote an activity guide",
+  "actGuideApproved": "Approved an activity guide",
+  "actGuideWithdrawn": "Withdrew an activity guide",
+  "errGuideInvalid": "The guide did not pass the checks. Fix it or write it again.",
+  "errGuideJobRunning": "Guides are already being written. Wait for the run to finish."
 }

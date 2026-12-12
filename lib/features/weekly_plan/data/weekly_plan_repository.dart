@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart' show Either;
 import '../../../core/errors/failure.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/json.dart';
+import '../../guides/data/guides_repository.dart';
 
 /// One activity of a weekly plan (a copy of the failed assessment item), with its follow-up.
 class PlanItem {
@@ -18,6 +19,7 @@ class PlanItem {
     this.checkedByName,
     this.mastered = false,
     this.explanation,
+    this.guide,
   });
 
   final String id;
@@ -40,6 +42,9 @@ class PlanItem {
   /// Phase 8: how the family practises this at home (the specialist's words or the book's note).
   final String? explanation;
 
+  /// Phase 9b: the center's approved step-by-step guide for this activity (null when none is approved).
+  final GuideContent? guide;
+
   /// Done at home, not re-tested yet: what the specialist checks first.
   bool get toCheck => homeStatus == 'done' && checkResult == null;
 
@@ -55,6 +60,7 @@ class PlanItem {
         checkedByName: strOrNull(j['checkedByName']),
         mastered: boolOf(j['mastered']),
         explanation: strOrNull(j['explanation']),
+        guide: GuideContent.fromJsonOrNull(j['guide']),
       );
 }
 

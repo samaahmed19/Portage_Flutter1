@@ -13,6 +13,7 @@ import '../../features/children/data/children_repository.dart';
 import '../../features/cycles/data/cycles_repository.dart';
 import '../../features/about/data/dev_team_repository.dart';
 import '../../features/games/data/games_repository.dart';
+import '../../features/guides/data/guides_repository.dart';
 import '../../features/activity_log/activity_log_repository.dart';
 import '../../features/notifications/data/notifications_repository.dart';
 import '../../features/platform/data/platform_repository.dart';
@@ -48,5 +49,6 @@ Future<void> setupLocator() async {
     ..registerLazySingleton(() => NotificationsRepository(api))
     ..registerLazySingleton(() => ActivityLogRepository(api))
     ..registerLazySingleton(() => DevTeamRepository(api))
-    ..registerLazySingleton(() => GamesRepository(api));
+    ..registerLazySingleton(() => GamesRepository(api))
+    ..registerLazySingleton(() => GuidesRepository(api));
 }

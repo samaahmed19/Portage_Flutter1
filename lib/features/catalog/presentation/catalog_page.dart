@@ -12,6 +12,8 @@ import '../../../core/utils/l10n_ext.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/states.dart';
 import '../data/catalog_repository.dart';
+import '../../guides/data/guides_repository.dart';
+import '../../guides/presentation/guide_widgets.dart';
 import 'book_versions_sheet.dart';
 import 'catalog_labels.dart';
 import 'import_preview_page.dart';
@@ -41,6 +43,17 @@ class _CatalogPageState extends State<CatalogPage> {
   bool _loading = true;
 
   bool get _canManage => sl<SessionCubit>().state.me?.isPlatform ?? false;
+
+  /// Phase 9b: center staff see each activity's "how to practise" guide under it (birth to three years).
+  bool get _isStaff => sl<SessionCubit>().state.me?.isStaff ?? false;
+  GuidesOverview? _guides;
+
+  Future<void> _loadGuides() async {
+    if (!_isStaff) return;
+    final res = await sl<GuidesRepository>().list(domainId: _domainId);
+    if (!mounted) return;
+    setState(() => _guides = res.fold((_) => _guides, (g) => g));
+  }
 
   @override
   void initState() {
@@ -80,6 +93,7 @@ class _CatalogPageState extends State<CatalogPage> {
         if (_stage != null && !list.any((a) => a.ageFromMonths == _stage)) _stage = null;
       });
     });
+    _loadGuides();
   }
 
   void _onSearch(String _) {
@@ -259,11 +273,22 @@ class _CatalogPageState extends State<CatalogPage> {
       groups.putIfAbsent('${a.ageFromMonths}-${a.ageToMonths}|${a.ageLabel ?? ''}', () => []).add(a);
     }
     final t = Theme.of(context);
+    final guideFor = {for (final x in _guides?.items ?? const <GuideItem>[]) x.activityId: x};
+    final gs = _guides;
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
+          // Phase 9b: writing the guides (center admins with their counts; the platform owner, progress only).
+          if (_canManage || (gs != null && gs.canGenerate && gs.aiEnabled))
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: GuideJobPanel(
+                counts: gs == null ? null : (total: gs.total, withGuide: gs.withGuide, approved: gs.approved),
+                onFinished: _loadGuides,
+              ),
+            ),
           for (final g in groups.entries) ...[
             Padding(
               padding: const EdgeInsets.only(top: 12, bottom: 6),
@@ -278,11 +303,18 @@ class _CatalogPageState extends State<CatalogPage> {
             for (final a in g.value)
               Card(
                 margin: const EdgeInsets.only(bottom: 6),
-                child: ListTile(
-                  leading: CircleAvatar(radius: 16, child: Text('${a.itemNo}', style: const TextStyle(fontSize: 12))),
-                  title: Text(a.textAr),
-                  subtitle: (a.notes ?? '').isEmpty ? null : Text(a.notes!),
-                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  ListTile(
+                    leading: CircleAvatar(radius: 16, child: Text('${a.itemNo}', style: const TextStyle(fontSize: 12))),
+                    title: Text(a.textAr),
+                    subtitle: (a.notes ?? '').isEmpty ? null : Text(a.notes!),
+                  ),
+                  if (guideFor[a.id] != null)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+                      child: ActivityGuideTile(item: guideFor[a.id]!, aiEnabled: _guides!.aiEnabled, onChanged: _loadGuides),
+                    ),
+                ]),
               ),
           ],
         ],

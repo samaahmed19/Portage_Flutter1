@@ -53,6 +53,10 @@ String actionLabel(AppLocalizations l, String action) => switch (action) {
       'language_game.edited' => l.actGameEdited,
       'language_game.approved' => l.actGameApproved,
       'language_game.archived' => l.actGameArchived,
+      'activity_guides.generation_started' => l.actGuidesStarted,
+      'activity_guides.regenerated' => l.actGuideRegenerated,
+      'activity_guides.approved' => l.actGuideApproved,
+      'activity_guides.withdrawn' => l.actGuideWithdrawn,
       'weekly_plan.item_checked' => l.actWeeklyPlanItemChecked,
       _ => action,
     };

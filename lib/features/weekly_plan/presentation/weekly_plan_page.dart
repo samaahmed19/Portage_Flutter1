@@ -15,6 +15,7 @@ import '../../../core/widgets/joy.dart';
 import '../../../core/widgets/info_rows.dart';
 import '../../../core/widgets/states.dart';
 import '../../games/presentation/plan_games_card.dart';
+import '../../guides/presentation/guide_view.dart';
 import '../data/weekly_plan_repository.dart';
 import 'plan_badges.dart';
 
@@ -331,6 +332,18 @@ class _PlanItemRow extends StatelessWidget {
                     ]), style: t.textTheme.bodyMedium?.copyWith(color: s.onSecondaryContainer)),
                   ),
                 ]),
+              ),
+            // Phase 9b: the full step-by-step guide, opened on demand under the activity.
+            if (item.guide != null)
+              Theme(
+                data: t.copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: const EdgeInsets.only(bottom: 8),
+                  leading: Icon(Icons.menu_book_outlined, color: s.primary),
+                  title: Text(l.guideHowTo, style: t.textTheme.titleSmall?.copyWith(color: s.primary, fontWeight: FontWeight.w700)),
+                  children: [GuideView(guide: item.guide!, dense: true)],
+                ),
               ),
             const SizedBox(height: 6),
             Wrap(spacing: 6, runSpacing: 6, children: [
