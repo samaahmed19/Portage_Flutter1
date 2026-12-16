@@ -137,24 +137,24 @@ abstract class _Step {
   Widget build(BuildContext context, void Function(bool right) answered, VoidCallback next);
 }
 
-List<_Step> _buildSteps(LanguageGame g) {
-  final c = g.content;
-  List<Map<String, dynamic>> list(Object? v) => (v as List? ?? const []).whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
-  switch (g.gameType) {
-    case 'picture_choice':
-      return [for (final r in list(c['rounds'])) _ChoiceStep(r)];
-    case 'story_questions':
-      return [for (final s in list(c['scenes'])) _SceneStep(s), for (final q in list(c['questions'])) _ChoiceStep(q)];
-    case 'sequence':
-      return [for (final r in list(c['rounds'])) _SequenceStep(r)];
-    case 'follow_steps':
-      return [for (final r in list(c['rounds'])) _FollowStep(r)];
-    case 'yes_no':
-      return [for (final r in list(c['rounds'])) _YesNoStep(r)];
-    default:
-      return [for (final r in list(c['rounds'])) _SayItStep(r)];
-  }
-}
+typedef _Rows = List<Map<String, dynamic>>;
+
+_Rows _list(Object? v) => (v as List? ?? const []).whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
+
+/// WHY: the screens of each game type used to be chosen by a switch on the type. Every type is now one
+/// entry in this table (type -> steps); a new type is one new line plus its _Step class, and the player
+/// itself does not change. Each _Step is the strategy for one kind of screen.
+final Map<String, List<_Step> Function(Map<String, dynamic> c)> _stepsByType = {
+  'picture_choice': (c) => [for (final r in _list(c['rounds'])) _ChoiceStep(r)],
+  'story_questions': (c) => [for (final s in _list(c['scenes'])) _SceneStep(s), for (final q in _list(c['questions'])) _ChoiceStep(q)],
+  'sequence': (c) => [for (final r in _list(c['rounds'])) _SequenceStep(r)],
+  'follow_steps': (c) => [for (final r in _list(c['rounds'])) _FollowStep(r)],
+  'yes_no': (c) => [for (final r in _list(c['rounds'])) _YesNoStep(r)],
+  'say_it': (c) => [for (final r in _list(c['rounds'])) _SayItStep(r)],
+};
+
+/// Unknown types fall back to "say it", as before.
+List<_Step> _buildSteps(LanguageGame g) => (_stepsByType[g.gameType] ?? _stepsByType['say_it']!)(g.content);
 
 /// The question with a "read aloud" button (web only).
 class _Prompt extends StatelessWidget {
